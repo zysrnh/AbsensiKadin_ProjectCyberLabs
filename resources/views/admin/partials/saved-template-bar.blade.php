@@ -1,12 +1,12 @@
 <!-- Reusable Saved Message Template Bar (Custom Dropdown + Micro Animation) -->
 <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2" id="savedTemplateBar_{{ $type }}">
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Template Pesan Tersimpan</span>
+        <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider" data-i18n="tpl_saved_title">Template Pesan Tersimpan</span>
         <div class="flex items-center gap-1.5">
-            <button type="button" onclick="clearSavedTemplateEditor('{{ $textareaId }}', '{{ $onUpdateCallback }}')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 cursor-pointer transition-all active:scale-95">
+            <button type="button" onclick="clearSavedTemplateEditor('{{ $textareaId }}', '{{ $onUpdateCallback }}')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 cursor-pointer transition-all active:scale-95" data-i18n="tpl_btn_clear">
                 Tulis Kosong
             </button>
-            <button type="button" onclick="saveCurrentAsCustomTemplate('{{ $type }}', '{{ $textareaId }}')" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold cursor-pointer transition-all active:scale-95">
+            <button type="button" onclick="saveCurrentAsCustomTemplate('{{ $type }}', '{{ $textareaId }}')" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold cursor-pointer transition-all active:scale-95" data-i18n="tpl_btn_save">
                 + Simpan Template
             </button>
         </div>
@@ -16,7 +16,7 @@
         <div class="relative flex-1" id="savedTplDropdownWrap_{{ $type }}">
             <input type="hidden" id="savedTemplateSelect_{{ $type }}" value="">
             <button type="button" onclick="toggleSavedTplMenu(event, '{{ $type }}')" class="w-full px-3 py-2 bg-white hover:bg-slate-50/80 border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-semibold text-slate-800 flex items-center justify-between gap-2 transition-all duration-150 active:scale-[0.99] cursor-pointer text-left">
-                <span id="savedTemplateLabel_{{ $type }}" class="truncate">— Pilih Template Pesan —</span>
+                <span id="savedTemplateLabel_{{ $type }}" class="truncate" data-i18n="tpl_select_placeholder">— Pilih Template Pesan —</span>
                 <svg id="savedTemplateChevron_{{ $type }}" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ease-out" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <button type="button" id="btnDeleteSavedTpl_{{ $type }}" onclick="deleteSelectedCustomTemplate('{{ $type }}')" class="hidden px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-bold cursor-pointer transition-all active:scale-95 shrink-0" title="Hapus template ini">
+        <button type="button" id="btnDeleteSavedTpl_{{ $type }}" onclick="deleteSelectedCustomTemplate('{{ $type }}')" class="hidden px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-bold cursor-pointer transition-all active:scale-95 shrink-0" title="Hapus template ini" data-i18n="tpl_btn_delete">
             Hapus
         </button>
     </div>

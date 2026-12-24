@@ -13,17 +13,17 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Pengaturan Informasi Acara</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Kustomisasi informasi kegiatan yang tampil di halaman depan pendaftaran (Flyer, Waktu, Lokasi, Dresscode, dan Peta).</p>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight" data-i18n="ev_title">Pengaturan Informasi Acara</h1>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="ev_subtitle">Kustomisasi informasi kegiatan yang tampil di halaman depan pendaftaran (Flyer, Waktu, Lokasi, Dresscode, dan Peta).</p>
         </div>
 
         <div class="flex items-center gap-2.5 shrink-0">
             <button type="button" id="btnToggleCreateEvent" onclick="toggleCreateEventPanel()" class="btn-3d-blue px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all duration-200 active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-2xs">
                 <svg id="iconToggleCreateEvent" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                <span>Tambah Event Baru</span>
+                <span data-i18n="ev_btn_add">Tambah Event Baru</span>
             </button>
             <a href="{{ route('events.show', $settings['event_slug']) }}" target="_blank" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all duration-200 active:scale-95 flex items-center gap-1.5 shadow-2xs">
-                <span>Lihat Halaman Depan</span>
+                <span data-i18n="ev_btn_view_public">Lihat Halaman Depan</span>
                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -36,10 +36,10 @@
         <div class="card-3d p-6 border-blue-200/80 bg-white space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Buat Event Baru</h2>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Link undangan &amp; form pendaftaran unik akan dibuat otomatis.</p>
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="ev_create_title">Buat Event Baru</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="ev_create_subtitle">Link undangan &amp; form pendaftaran unik akan dibuat otomatis.</p>
                 </div>
-                <button type="button" onclick="toggleCreateEventPanel(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-all active:scale-95 cursor-pointer">
+                <button type="button" onclick="toggleCreateEventPanel(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-all active:scale-95 cursor-pointer" data-i18n="btn_close">
                     Tutup
                 </button>
             </div>
@@ -77,8 +77,8 @@
                     </div>
                 </div>
                 <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                    <button type="button" onclick="toggleCreateEventPanel(false)" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition-all active:scale-95 cursor-pointer">Batal</button>
-                    <button type="submit" class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold border border-blue-600 transition-all active:scale-95 cursor-pointer">Simpan &amp; Buat Event</button>
+                    <button type="button" onclick="toggleCreateEventPanel(false)" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition-all active:scale-95 cursor-pointer" data-i18n="btn_cancel">Batal</button>
+                    <button type="submit" class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold border border-blue-600 transition-all active:scale-95 cursor-pointer" data-i18n="ev_btn_save_create">Simpan &amp; Buat Event</button>
                 </div>
             </form>
         </div>
@@ -88,8 +88,8 @@
     <div class="card-3d p-5 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div>
-                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Daftar Event ({{ $events->count() }})</h2>
-                <p class="text-[11px] text-slate-400">Setiap event memiliki link undangan, form pendaftaran, dan data peserta yang terpisah.</p>
+                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider"><span data-i18n="ev_list_title">Daftar Event</span> ({{ $events->count() }})</h2>
+                <p class="text-[11px] text-slate-400" data-i18n="ev_list_subtitle">Setiap event memiliki link undangan, form pendaftaran, dan data peserta yang terpisah.</p>
             </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">

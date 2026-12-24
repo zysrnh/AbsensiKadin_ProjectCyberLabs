@@ -26,7 +26,7 @@
                 previewUrl: '{{ route('admin.participants.import.preview') }}',
                 commitUrl: '{{ route('admin.participants.import.commit') }}'
             })" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-800 font-bold text-xs rounded-xl border border-blue-200/90 flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap">
-                <span>Import Excel</span>
+                <span data-i18n="btn_import_excel">Import Excel</span>
             </button>
 
             <!-- Export Excel (.xlsx) -->
@@ -267,13 +267,13 @@
             <!-- Filter Industri & Seleksi -->
             <div class="sm:col-span-2 grid grid-cols-2 gap-1.5">
                 <select name="industry" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-2.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
-                    <option value="">Semua Industri</option>
+                    <option value="" data-i18n="filter_industry_all">Semua Industri</option>
                     @foreach($industries ?? [] as $ind)
                         <option value="{{ $ind }}" {{ request('industry') === $ind ? 'selected' : '' }}>{{ $ind }}</option>
                     @endforeach
                 </select>
                 <select name="approval_status" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-2.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
-                    <option value="">Semua Seleksi</option>
+                    <option value="" data-i18n="filter_approval_all">Semua Seleksi</option>
                     <option value="pending" {{ request('approval_status') === 'pending' ? 'selected' : '' }}>Pending ({{ $stats['pending_approval'] ?? 0 }})</option>
                     <option value="approved" {{ request('approval_status') === 'approved' ? 'selected' : '' }}>Approved ({{ $stats['approved'] ?? 0 }})</option>
                     <option value="rejected" {{ request('approval_status') === 'rejected' ? 'selected' : '' }}>Rejected ({{ $stats['rejected'] ?? 0 }})</option>
@@ -312,7 +312,7 @@
                     onclick="confirmBulkApprove()" 
                     class="btn-3d-blue px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl border border-emerald-600 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                    <span>Approve Terpilih</span>
+                    <span data-i18n="bulk_approve_btn">Approve Terpilih</span>
                 </button>
                 <button 
                     type="button" 
@@ -345,7 +345,7 @@
                             <th class="py-3.5 px-5">Event</th>
                         @endif
                         <th class="py-3.5 px-5" data-i18n="th_company_pos">Instansi & Jabatan</th>
-                        <th class="py-3.5 px-5">Industri</th>
+                        <th class="py-3.5 px-5" data-i18n="th_industry">Industri</th>
                         <th class="py-3.5 px-5 whitespace-nowrap" data-i18n="th_whatsapp">WhatsApp</th>
                         <th class="py-3.5 px-5 whitespace-nowrap" data-i18n="th_attendance_rsvp">Presensi & RSVP</th>
                         <th class="py-3.5 px-5 text-center whitespace-nowrap w-28" data-i18n="th_action">Aksi</th>
@@ -488,12 +488,12 @@
                                     <div class="py-1">
                                         @if(($item->approval_status ?? 'pending') !== 'approved')
                                             <button type="button" onclick="handleApprovalAction('{{ route('admin.participants.approve', $item) }}', '{{ addslashes($item->name) }}', 'approve')" class="w-full text-left flex items-center gap-2 px-3 py-1.5 hover:bg-emerald-50 text-emerald-700 font-semibold cursor-pointer">
-                                                <span>✓ Approve &amp; Kirim Deck</span>
+                                                <span data-i18n="action_approve_deck">✓ Approve &amp; Kirim Deck</span>
                                             </button>
                                         @endif
                                         @if(($item->approval_status ?? 'pending') !== 'rejected')
                                             <button type="button" onclick="handleApprovalAction('{{ route('admin.participants.reject', $item) }}', '{{ addslashes($item->name) }}', 'reject')" class="w-full text-left flex items-center gap-2 px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-semibold cursor-pointer">
-                                                <span>✕ Tolak (Reject)</span>
+                                                <span data-i18n="action_reject">✕ Tolak (Reject)</span>
                                             </button>
                                         @endif
                                     </div>

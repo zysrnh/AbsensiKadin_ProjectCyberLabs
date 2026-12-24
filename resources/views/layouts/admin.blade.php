@@ -245,15 +245,13 @@
                         </button>
                     @endforeach
 
-                    @if(auth()->user()?->isSuperAdmin() ?? true)
-                        <div class="border-t border-slate-700/80 my-1"></div>
-                        <button type="button" onclick="selectSidebarEvent('all')" class="w-full text-left px-2.5 py-2 rounded-md text-xs font-semibold transition-all duration-150 cursor-pointer flex items-center justify-between gap-2 {{ $isAllEventsMode ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-700/80 hover:translate-x-0.5' }}">
-                            <span>Semua Event (Pantau Keseluruhan)</span>
-                            @if($isAllEventsMode)
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            @endif
-                        </button>
-                    @endif
+                    <div class="border-t border-slate-700/80 my-1"></div>
+                    <button type="button" onclick="selectSidebarEvent('all')" class="w-full text-left px-2.5 py-2 rounded-md text-xs font-semibold transition-all duration-150 cursor-pointer flex items-center justify-between gap-2 {{ $isAllEventsMode ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-700/80 hover:translate-x-0.5' }}">
+                        <span data-i18n="sb_all_events">Semua Event (Pantau Keseluruhan)</span>
+                        @if($isAllEventsMode)
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        @endif
+                    </button>
                 </div>
             </div>
 
@@ -377,6 +375,7 @@
                         <span data-i18n="sb_menu_event_settings">Pengaturan Acara</span>
                     </a>
 
+                    @if(auth()->user()?->isSuperAdmin())
                     <!-- Template & Pengaturan WA & Twilio -->
                     <a href="{{ route('admin.wa-settings') }}" 
                        class="flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-xl transition-all {{ request()->routeIs('admin.wa-settings') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
@@ -385,6 +384,7 @@
                         </svg>
                         <span data-i18n="sb_menu_wa_settings">Pengaturan WA & Twilio</span>
                     </a>
+                    @endif
                 </div>
 
                 <!-- Section 4: Tautan Eksternal -->
@@ -663,6 +663,79 @@
                 sb_section_external: "Tautan Eksternal",
                 sb_menu_public_form: "Form Publik",
                 sb_logout: "Keluar (Logout)",
+                sb_all_events: "Semua Event (Pantau Keseluruhan)",
+                btn_dashboard: "Dashboard",
+                btn_cancel: "Batal",
+                btn_close: "Tutup",
+                btn_edit_tpl_default: "Edit Template Default",
+                btn_twilio_settings: "Pengaturan Twilio & Template",
+                btn_twilio_short: "Pengaturan Twilio",
+                badge_locked: "Terkunci",
+                locked_note_html: "<strong>Catatan:</strong> Pembuka (<em>Dear</em>) &amp; penutup (<em>Warm regards</em>) terkunci otomatis agar sesuai ketentuan WhatsApp API. Anda bebas mengubah atau menghapus seluruh isi pesan di tengah.",
+
+                // Saved Template Bar & Excel Import
+                tpl_saved_title: "Template Pesan Tersimpan",
+                tpl_btn_clear: "Tulis Kosong",
+                tpl_btn_save: "+ Simpan Template",
+                tpl_select_placeholder: "— Pilih Template Pesan —",
+                tpl_btn_delete: "Hapus",
+                imp_title: "Import Data Excel (.xlsx / .csv)",
+                imp_subtitle: "Mendukung header Bahasa Indonesia & Inggris, urutan kolom bebas, dan deteksi duplikat otomatis.",
+                imp_template_hint: "Belum punya file atau mau pakai format standar?",
+                imp_download_tpl: "Download Template (.xlsx)",
+                imp_dropzone_title: "Klik untuk pilih file Excel (.xlsx, .csv, .ods)",
+                imp_dropzone_desc: "Maksimal 20 MB. Jika file Anda masih berformat .xls lama, silakan Save As ke .xlsx terlebih dahulu.",
+                imp_change_file: "Ganti File",
+                imp_btn_process: "Proses Import",
+
+                // Event Settings, Invitation, Tickets, Reminder, Scan, WA Settings
+                ev_title: "Pengaturan Informasi Acara",
+                ev_subtitle: "Kustomisasi informasi kegiatan yang tampil di halaman depan pendaftaran (Flyer, Waktu, Lokasi, Dresscode, dan Peta).",
+                ev_btn_add: "Tambah Event Baru",
+                ev_btn_view_public: "Lihat Halaman Depan",
+                ev_create_title: "Buat Event Baru",
+                ev_create_subtitle: "Link undangan & form pendaftaran unik akan dibuat otomatis.",
+                ev_btn_save_create: "Simpan & Buat Event",
+                ev_list_title: "Daftar Event",
+                ev_list_subtitle: "Setiap event memiliki link undangan, form pendaftaran, dan data peserta yang terpisah.",
+                inv_title: "Kirim Undangan Pendaftaran Acara",
+                inv_subtitle: "Bagikan tautan pendaftaran acara resmi kepada tamu VIP melalui Salin Teks, WhatsApp Web, atau Twilio API dengan lampiran flyer acara.",
+                inv_deadline_title: "Batas Waktu Kadaluarsa Undangan",
+                inv_deadline_subtitle: "Atur batas waktu pendaftaran sebelum link form ditutup otomatis.",
+                tkt_title: "Kirim Tiket Presensi QR",
+                tkt_subtitle: "Kirimkan kartu tiket masuk ber-QR Code dan flyer acara resmi kepada peserta terdaftar via WhatsApp & Twilio API.",
+                flyer_card_title: "Lampiran Flyer Acara (Gambar WhatsApp)",
+                flyer_card_subtitle: "Lampirkan poster/flyer acara secara otomatis bersama pesan tiket presensi.",
+                rem_title: "Kirim Pengingat & Konfirmasi Kehadiran",
+                rem_subtitle: "Kirim pengingat acara (H-3, H-1, atau Hari-H) kepada peserta terdaftar dengan opsi konfirmasi kehadiran Yes/No dan lampiran flyer acara.",
+                rem_stat_total: "Total Peserta",
+                rem_stat_verified: "Pendaftar terverifikasi",
+                scan_title: "Scanner Presensi Kehadiran",
+                scan_subtitle: "Arahkan kamera ke tiket QR peserta atau ketikkan kode tiket untuk memverifikasi kehadiran.",
+                scan_btn_tv: "Mode Layar TV",
+                scan_btn_add: "Tambah Peserta",
+                scan_area_title: "Area Pemindaian QR",
+                scan_cam_back: "Kamera Belakang",
+                scan_btn_start_cam: "Nyalakan Kamera",
+                scan_cam_inactive: "Kamera Belum Aktif",
+                scan_cam_hint_html: "Klik tombol <strong>\"Nyalakan Kamera\"</strong> di atas untuk memindai QR code tiket.",
+                scan_center_hint: "Pastikan QR Code tiket berada tepat di tengah area pemindaian.",
+                scan_manual_label: "Input Kode Tiket Manual / Barcode Scanner Fisik",
+                scan_manual_hint: "Tekan Enter atau klik tombol ceklis setelah memasukkan kode tiket.",
+                scan_recent_title: "Presensi Baru Terverifikasi",
+                scan_recent_subtitle: "Riwayat presensi peserta hari ini",
+                scan_empty_today: "Belum ada peserta yang presensi hari ini.",
+                was_title: "Pengaturan WhatsApp & Twilio",
+                was_subtitle: "Kelola kredensial akun Twilio, nomor pengirim, dan 3 slot Content SID resmi Meta untuk broadcast otomatis.",
+                was_cred_title: "Kredensial Akun Twilio",
+                was_cred_subtitle: "Didapat dari Console Twilio (Dashboard Akun Anda).",
+                was_mode_label: "Mode Pengiriman Twilio",
+                was_btn_save: "Simpan Pengaturan Twilio",
+                was_test_title: "Uji Coba Pengiriman",
+                was_test_subtitle: "Pastikan kredensial & saldo Twilio aktif dengan mengirim pesan tes.",
+                was_btn_test: "Kirim Pesan Uji Coba",
+                was_editor_title: "Editor Format Pesan",
+                was_editor_subtitle: "Format kata-kata teks & template pesan dikelola langsung pada halaman kerja masing-masing:",
 
                 // Mobile Bottom Nav
                 mobile_tab_home: "Beranda",
@@ -719,7 +792,14 @@
                 action_send_wa_blast: "Kirim WA Blast",
                 action_send_wa_web: "Kirim WA Web",
                 action_delete: "Hapus Peserta",
-                empty_attendees: "Tidak ada data peserta yang cocok dengan filter pencarian."
+                empty_attendees: "Tidak ada data peserta yang cocok dengan filter pencarian.",
+                btn_import_excel: "Import Excel",
+                filter_industry_all: "Semua Industri",
+                filter_approval_all: "Semua Seleksi",
+                bulk_approve_btn: "Approve Terpilih",
+                th_industry: "Industri",
+                action_approve_deck: "✓ Approve & Kirim Deck",
+                action_reject: "✕ Tolak (Reject)"
             },
             en: {
                 // Topbar & Brand
@@ -742,6 +822,79 @@
                 sb_section_external: "External Links",
                 sb_menu_public_form: "Public Form",
                 sb_logout: "Logout",
+                sb_all_events: "All Events (Monitor All)",
+                btn_dashboard: "Dashboard",
+                btn_cancel: "Cancel",
+                btn_close: "Close",
+                btn_edit_tpl_default: "Edit Default Template",
+                btn_twilio_settings: "Twilio & Template Settings",
+                btn_twilio_short: "Twilio Settings",
+                badge_locked: "Locked",
+                locked_note_html: "<strong>Note:</strong> The greeting (<em>Dear</em>) &amp; closing (<em>Warm regards</em>) are automatically locked to comply with WhatsApp API rules. You are free to edit or clear the message body in between.",
+
+                // Saved Template Bar & Excel Import
+                tpl_saved_title: "Saved Message Templates",
+                tpl_btn_clear: "Clear Editor",
+                tpl_btn_save: "+ Save Template",
+                tpl_select_placeholder: "— Select Message Template —",
+                tpl_btn_delete: "Delete",
+                imp_title: "Import Excel Data (.xlsx / .csv)",
+                imp_subtitle: "Supports Indonesian & English headers, flexible column order, and automatic duplicate detection.",
+                imp_template_hint: "Don't have a file yet or want to use the standard format?",
+                imp_download_tpl: "Download Template (.xlsx)",
+                imp_dropzone_title: "Click to choose an Excel file (.xlsx, .csv, .ods)",
+                imp_dropzone_desc: "Max 20 MB. If your file is still in legacy .xls format, please Save As .xlsx first.",
+                imp_change_file: "Change File",
+                imp_btn_process: "Process Import",
+
+                // Event Settings, Invitation, Tickets, Reminder, Scan, WA Settings
+                ev_title: "Event Information Settings",
+                ev_subtitle: "Customize event details displayed on the public registration page (Flyer, Date/Time, Venue, Dresscode, and Map).",
+                ev_btn_add: "Add New Event",
+                ev_btn_view_public: "View Public Page",
+                ev_create_title: "Create New Event",
+                ev_create_subtitle: "A unique invitation link & registration form will be generated automatically.",
+                ev_btn_save_create: "Save & Create Event",
+                ev_list_title: "Event List",
+                ev_list_subtitle: "Each event has its own invitation link, registration form, and isolated participant list.",
+                inv_title: "Send Event Registration Invitations",
+                inv_subtitle: "Share official event registration links to VIP guests via Copy Text, WhatsApp Web, or Twilio API with event flyer attachment.",
+                inv_deadline_title: "Invitation & Registration Deadline",
+                inv_deadline_subtitle: "Set a registration deadline before the form link closes automatically.",
+                tkt_title: "Send QR Attendance Tickets",
+                tkt_subtitle: "Send QR Code entry tickets and official event flyers to registered participants via WhatsApp & Twilio API.",
+                flyer_card_title: "Event Flyer Attachment (WhatsApp Image)",
+                flyer_card_subtitle: "Automatically attach the event poster/flyer along with the attendance ticket message.",
+                rem_title: "Send Reminders & Attendance Confirmation",
+                rem_subtitle: "Send event reminders (D-3, D-1, or Event Day) to registered participants with Yes/No RSVP confirmation and event flyer attachment.",
+                rem_stat_total: "Total Participants",
+                rem_stat_verified: "Verified registrants",
+                scan_title: "Attendance QR Scanner",
+                scan_subtitle: "Point the camera at a participant's QR ticket or enter the ticket code to verify attendance.",
+                scan_btn_tv: "TV Display Mode",
+                scan_btn_add: "Add Participant",
+                scan_area_title: "QR Scanning Area",
+                scan_cam_back: "Back Camera",
+                scan_btn_start_cam: "Start Camera",
+                scan_cam_inactive: "Camera Not Active",
+                scan_cam_hint_html: "Click the <strong>\"Start Camera\"</strong> button above to scan a ticket QR code.",
+                scan_center_hint: "Make sure the ticket QR Code is centered inside the scanning area.",
+                scan_manual_label: "Manual Ticket Code / Physical Barcode Scanner Input",
+                scan_manual_hint: "Press Enter or click the check button after entering the ticket code.",
+                scan_recent_title: "Recently Verified Attendance",
+                scan_recent_subtitle: "Today's participant check-in history",
+                scan_empty_today: "No participants have checked in today.",
+                was_title: "WhatsApp & Twilio Settings",
+                was_subtitle: "Manage Twilio account credentials, sender number, and 3 official Meta Content SID slots for automated broadcasts.",
+                was_cred_title: "Twilio Account Credentials",
+                was_cred_subtitle: "Obtained from the Twilio Console (Your Account Dashboard).",
+                was_mode_label: "Twilio Delivery Mode",
+                was_btn_save: "Save Twilio Settings",
+                was_test_title: "Test Delivery",
+                was_test_subtitle: "Verify your Twilio credentials & balance by sending a test message.",
+                was_btn_test: "Send Test Message",
+                was_editor_title: "Message Format Editor",
+                was_editor_subtitle: "Message wording & templates are managed directly on each respective page:",
 
                 // Mobile Bottom Nav
                 mobile_tab_home: "Home",
@@ -798,7 +951,14 @@
                 action_send_wa_blast: "Send WA Blast",
                 action_send_wa_web: "Send WA Web",
                 action_delete: "Delete Participant",
-                empty_attendees: "No participant data matches the search filter."
+                empty_attendees: "No participant data matches the search filter.",
+                btn_import_excel: "Import Excel",
+                filter_industry_all: "All Industries",
+                filter_approval_all: "All Approvals",
+                bulk_approve_btn: "Approve Selected",
+                th_industry: "Industry",
+                action_approve_deck: "✓ Approve & Send Deck",
+                action_reject: "✕ Reject"
             }
         };
 
@@ -832,6 +992,14 @@
                 const key = el.getAttribute('data-i18n');
                 if (dict[key]) {
                     el.innerText = dict[key];
+                }
+            });
+
+            // Translate elements with data-i18n-html
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const key = el.getAttribute('data-i18n-html');
+                if (dict[key]) {
+                    el.innerHTML = dict[key];
                 }
             });
 

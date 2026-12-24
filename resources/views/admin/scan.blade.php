@@ -24,24 +24,24 @@
     <!-- Top Header & Action Buttons -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Scanner Presensi Kehadiran</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Arahkan kamera ke tiket QR peserta atau ketikkan kode tiket untuk memverifikasi kehadiran.</p>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight" data-i18n="scan_title">Scanner Presensi Kehadiran</h1>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="scan_subtitle">Arahkan kamera ke tiket QR peserta atau ketikkan kode tiket untuk memverifikasi kehadiran.</p>
         </div>
 
         <div class="flex items-center flex-wrap gap-2">
             <!-- Tombol Buka Layar Sambutan TV -->
             <a href="{{ route('admin.display') }}" target="_blank" class="btn-3d-white px-4 py-2 bg-white hover:bg-slate-50 text-indigo-900 font-bold text-xs rounded-xl border border-indigo-200 shadow-2xs transition-all" title="Buka tampilan TV untuk layar panggung / sambutan">
-                <span>Mode Layar TV</span>
+                <span data-i18n="scan_btn_tv">Mode Layar TV</span>
             </a>
 
             <!-- Tombol Kembali ke Dashboard -->
             <a href="{{ route('admin.dashboard') }}" class="btn-3d-white px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 shadow-2xs transition-all">
-                <span>Dashboard</span>
+                <span data-i18n="btn_dashboard">Dashboard</span>
             </a>
 
             <!-- Tambah Peserta Baru -->
             <a href="{{ route('participants.create') }}" target="_blank" class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 shadow-2xs transition-all">
-                <span>Tambah Peserta</span>
+                <span data-i18n="scan_btn_add">Tambah Peserta</span>
             </a>
         </div>
     </div>
@@ -57,7 +57,7 @@
                 <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 flex-wrap gap-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span class="text-xs font-bold text-slate-700">Area Pemindaian QR</span>
+                        <span class="text-xs font-bold text-slate-700" data-i18n="scan_area_title">Area Pemindaian QR</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <!-- Tombol Switch Kamera Depan / Belakang -->
@@ -70,7 +70,7 @@
                             <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
-                            <span id="cameraFacingLabel">Kamera Belakang</span>
+                            <span id="cameraFacingLabel" data-i18n="scan_cam_back">Kamera Belakang</span>
                         </button>
 
                         <!-- Tombol On/Off Kamera -->
@@ -82,7 +82,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                             </svg>
-                            <span id="toggleCameraText">Nyalakan Kamera</span>
+                            <span id="toggleCameraText" data-i18n="scan_btn_start_cam">Nyalakan Kamera</span>
                         </button>
                     </div>
                 </div>
@@ -95,15 +95,15 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                     </div>
-                    <span class="text-xs font-semibold text-slate-700">Kamera Belum Aktif</span>
-                    <span class="text-[11px] text-slate-400 mt-0.5">Klik tombol <strong>"Nyalakan Kamera"</strong> di atas untuk memindai QR code tiket.</span>
+                    <span class="text-xs font-semibold text-slate-700" data-i18n="scan_cam_inactive">Kamera Belum Aktif</span>
+                    <span class="text-[11px] text-slate-400 mt-0.5" data-i18n-html="scan_cam_hint_html">Klik tombol <strong>"Nyalakan Kamera"</strong> di atas untuk memindai QR code tiket.</span>
                 </div>
 
                 <div class="flex items-center justify-center gap-2 pt-1 text-[11px] text-slate-400">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span>Pastikan QR Code tiket berada tepat di tengah area pemindaian.</span>
+                    <span data-i18n="scan_center_hint">Pastikan QR Code tiket berada tepat di tengah area pemindaian.</span>
                 </div>
             </div>
 
@@ -113,7 +113,7 @@
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                     </svg>
-                    <label for="manualTokenInput" class="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    <label for="manualTokenInput" class="text-xs font-bold uppercase tracking-wider text-slate-800" data-i18n="scan_manual_label">
                         Input Kode Tiket Manual / Barcode Scanner Fisik
                     </label>
                 </div>
@@ -134,7 +134,7 @@
                         </svg>
                     </button>
                 </form>
-                <p class="text-[11px] text-slate-400">Tekan Enter atau klik tombol ceklis setelah memasukkan kode tiket.</p>
+                <p class="text-[11px] text-slate-400" data-i18n="scan_manual_hint">Tekan Enter atau klik tombol ceklis setelah memasukkan kode tiket.</p>
             </div>
 
         </div>
@@ -144,8 +144,8 @@
             <div class="card-3d overflow-hidden flex flex-col min-h-[500px]">
                 <div class="bg-slate-50/80 p-4 border-b border-slate-200/80 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Presensi Baru Terverifikasi</h2>
-                        <span class="text-[11px] text-slate-400">Riwayat presensi peserta hari ini</span>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800" data-i18n="scan_recent_title">Presensi Baru Terverifikasi</h2>
+                        <span class="text-[11px] text-slate-400" data-i18n="scan_recent_subtitle">Riwayat presensi peserta hari ini</span>
                     </div>
                     <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-bold text-[10px] uppercase rounded-full flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -179,7 +179,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
-                        <span>Belum ada peserta yang presensi hari ini.</span>
+                        <span data-i18n="scan_empty_today">Belum ada peserta yang presensi hari ini.</span>
                     </div>
                     @endforelse
                 </div>
@@ -296,8 +296,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                     </div>
-                    <span class="text-xs font-semibold text-slate-700">Kamera Belum Aktif</span>
-                    <span class="text-[11px] text-slate-400 mt-0.5">Klik tombol <strong>"Nyalakan Kamera"</strong> di atas untuk memindai QR code tiket.</span>
+                    <span class="text-xs font-semibold text-slate-700" data-i18n="scan_cam_inactive">Kamera Belum Aktif</span>
+                    <span class="text-[11px] text-slate-400 mt-0.5" data-i18n-html="scan_cam_hint_html">Klik tombol <strong>"Nyalakan Kamera"</strong> di atas untuk memindai QR code tiket.</span>
                 `;
             });
         }

@@ -22,6 +22,8 @@ class WaSettingController extends Controller
      */
     public function index()
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+
         $twilioMode = Setting::get('twilio_mode', 'template');
         $twilioSid = Setting::get('twilio_sid', env('TWILIO_SID', ''));
         $twilioToken = Setting::get('twilio_token', env('TWILIO_AUTH_TOKEN', ''));
@@ -48,6 +50,8 @@ class WaSettingController extends Controller
      */
     public function update(Request $request)
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+
         $request->validate([
             'twilio_mode' => 'required|in:freeform,template',
             'twilio_sid' => 'nullable|string',
@@ -225,6 +229,8 @@ class WaSettingController extends Controller
      */
     public function testSend(Request $request)
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+
         $request->validate([
             'test_phone' => 'required|string',
         ]);

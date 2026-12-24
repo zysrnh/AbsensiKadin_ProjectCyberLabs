@@ -9,12 +9,12 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Pengaturan WhatsApp & Twilio</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola kredensial akun Twilio, nomor pengirim, dan 3 slot Content SID resmi Meta untuk broadcast otomatis.</p>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight" data-i18n="was_title">Pengaturan WhatsApp & Twilio</h1>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="was_subtitle">Kelola kredensial akun Twilio, nomor pengirim, dan 3 slot Content SID resmi Meta untuk broadcast otomatis.</p>
         </div>
 
         <div class="flex items-center gap-2">
-            <a href="{{ route('admin.dashboard') }}" class="btn-3d-white px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all shadow-2xs">
+            <a href="{{ route('admin.dashboard') }}" class="btn-3d-white px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all shadow-2xs" data-i18n="btn_dashboard">
                 Dashboard
             </a>
         </div>
@@ -53,13 +53,13 @@
                 <!-- Card 1: Kredensial Akun Twilio -->
                 <div class="card-3d p-6 space-y-4">
                     <div class="border-b border-slate-100 pb-3">
-                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Kredensial Akun Twilio</h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Didapat dari Console Twilio (Dashboard Akun Anda).</p>
+                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="was_cred_title">Kredensial Akun Twilio</h2>
+                        <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="was_cred_subtitle">Didapat dari Console Twilio (Dashboard Akun Anda).</p>
                     </div>
 
                     <!-- Mode Pengiriman -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2" data-i18n="was_mode_label">
                             Mode Pengiriman Twilio
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -261,6 +261,7 @@
                     <button 
                         type="submit" 
                         class="btn-3d-dark px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl border border-slate-900 transition-all shadow-2xs cursor-pointer"
+                        data-i18n="was_btn_save"
                     >
                         Simpan Pengaturan Twilio
                     </button>
@@ -276,8 +277,8 @@
             <!-- Card 1: Uji Coba Pengiriman Twilio (Test Send) -->
             <div class="card-3d p-6 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
-                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Uji Coba Pengiriman</h2>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Pastikan kredensial & saldo Twilio aktif dengan mengirim pesan tes.</p>
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="was_test_title">Uji Coba Pengiriman</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="was_test_subtitle">Pastikan kredensial & saldo Twilio aktif dengan mengirim pesan tes.</p>
                 </div>
 
                 <form action="{{ route('admin.wa-settings.test') }}" method="POST" class="space-y-3.5">
@@ -305,7 +306,7 @@
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                         </svg>
-                        <span>Kirim Pesan Uji Coba</span>
+                        <span data-i18n="was_btn_test">Kirim Pesan Uji Coba</span>
                     </button>
                 </form>
             </div>
@@ -313,8 +314,8 @@
             <!-- Card 2: Kelola Pesan & Format Teks (Navigasi Cepat) -->
             <div class="card-3d p-6 space-y-3">
                 <div class="border-b border-slate-100 pb-2.5">
-                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Editor Format Pesan</h2>
-                    <p class="text-[11px] text-slate-400 mt-0.5">
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="was_editor_title">Editor Format Pesan</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="was_editor_subtitle">
                         Format kata-kata teks & template pesan dikelola langsung pada halaman kerja masing-masing:
                     </p>
                 </div>

@@ -9,22 +9,24 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Kirim Undangan Pendaftaran Acara</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Bagikan tautan pendaftaran acara resmi kepada tamu VIP melalui Salin Teks, WhatsApp Web, atau Twilio API dengan lampiran flyer acara.</p>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight" data-i18n="inv_title">Kirim Undangan Pendaftaran Acara</h1>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="inv_subtitle">Bagikan tautan pendaftaran acara resmi kepada tamu VIP melalui Salin Teks, WhatsApp Web, atau Twilio API dengan lampiran flyer acara.</p>
         </div>
 
         <div class="flex items-center flex-wrap gap-2">
+            @if(auth()->user()?->isSuperAdmin())
             <!-- Edit Template Default -->
             <a href="{{ route('admin.wa-settings') }}" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs">
                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span>Edit Template Default</span>
+                <span data-i18n="btn_edit_tpl_default">Edit Template Default</span>
             </a>
+            @endif
 
             <!-- Tombol Dashboard (Text-only) -->
-            <a href="{{ route('admin.dashboard') }}" class="btn-3d-white px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 shadow-2xs transition-all">
+            <a href="{{ route('admin.dashboard') }}" class="btn-3d-white px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 shadow-2xs transition-all" data-i18n="btn_dashboard">
                 Dashboard
             </a>
         </div>
@@ -46,8 +48,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Batas Waktu Kadaluarsa Undangan</h2>
-                            <p class="text-[11px] text-slate-400">Atur batas waktu pendaftaran sebelum link form ditutup otomatis.</p>
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="inv_deadline_title">Batas Waktu Kadaluarsa Undangan</h2>
+                            <p class="text-[11px] text-slate-400" data-i18n="inv_deadline_subtitle">Atur batas waktu pendaftaran sebelum link form ditutup otomatis.</p>
                         </div>
                     </div>
 

@@ -4,8 +4,8 @@
         <!-- Header -->
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
             <div>
-                <h3 id="smartImportTitle" class="text-base font-bold text-slate-900">Import Data Excel (.xlsx / .csv)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Mendukung header Bahasa Indonesia &amp; Inggris, urutan kolom bebas, dan deteksi duplikat otomatis.</p>
+                <h3 id="smartImportTitle" class="text-base font-bold text-slate-900" data-i18n="imp_title">Import Data Excel (.xlsx / .csv)</h3>
+                <p class="text-xs text-slate-500 mt-0.5" data-i18n="imp_subtitle">Mendukung header Bahasa Indonesia &amp; Inggris, urutan kolom bebas, dan deteksi duplikat otomatis.</p>
             </div>
             <button type="button" onclick="closeSmartExcelImport()" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -17,19 +17,19 @@
             <!-- Step 1: Upload & Template -->
             <div id="smartImportStepUpload" class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    <div class="text-xs text-slate-600">
+                    <div class="text-xs text-slate-600" data-i18n="imp_template_hint">
                         Belum punya file atau mau pakai format standar?
                     </div>
                     <a id="smartImportTemplateBtn" href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 rounded-lg text-xs font-semibold">
                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        Download Template (.xlsx)
+                        <span data-i18n="imp_download_tpl">Download Template (.xlsx)</span>
                     </a>
                 </div>
 
                 <label for="smartImportFileInput" class="block border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-lg p-6 text-center cursor-pointer bg-white transition-colors">
                     <svg class="w-8 h-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                    <p class="text-sm font-semibold text-slate-800" id="smartImportFileName">Klik untuk pilih file Excel (.xlsx, .csv, .ods)</p>
-                    <p class="text-xs text-slate-500 mt-1">Maksimal 20 MB. Jika file Anda masih berformat .xls lama, silakan Save As ke .xlsx terlebih dahulu.</p>
+                    <p class="text-sm font-semibold text-slate-800" id="smartImportFileName" data-i18n="imp_dropzone_title">Klik untuk pilih file Excel (.xlsx, .csv, .ods)</p>
+                    <p class="text-xs text-slate-500 mt-1" data-i18n="imp_dropzone_desc">Maksimal 20 MB. Jika file Anda masih berformat .xls lama, silakan Save As ke .xlsx terlebih dahulu.</p>
                     <input type="file" id="smartImportFileInput" accept=".xlsx,.csv,.ods,.txt" class="hidden" onchange="handleSmartImportFileSelect(this)">
                 </label>
 
@@ -42,7 +42,7 @@
                     <div class="text-xs text-emerald-900">
                         Ditemukan <strong id="smartImportTotalRows">0</strong> baris data. Periksa kecocokan kolom di bawah sebelum import:
                     </div>
-                    <button type="button" onclick="resetSmartExcelImport()" class="text-xs font-semibold text-slate-700 underline hover:text-slate-900">
+                    <button type="button" onclick="resetSmartExcelImport()" class="text-xs font-semibold text-slate-700 underline hover:text-slate-900" data-i18n="imp_change_file">
                         Ganti File
                     </button>
                 </div>
@@ -63,10 +63,10 @@
         <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
             <span id="smartImportStatusText" class="text-xs text-slate-500"></span>
             <div class="flex items-center gap-2">
-                <button type="button" onclick="closeSmartExcelImport()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">
+                <button type="button" onclick="closeSmartExcelImport()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold" data-i18n="btn_cancel">
                     Batal
                 </button>
-                <button type="button" id="smartImportCommitBtn" onclick="submitSmartExcelImport()" disabled class="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold">
+                <button type="button" id="smartImportCommitBtn" onclick="submitSmartExcelImport()" disabled class="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold" data-i18n="imp_btn_process">
                     Proses Import
                 </button>
             </div>

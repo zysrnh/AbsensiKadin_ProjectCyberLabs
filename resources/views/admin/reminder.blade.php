@@ -9,19 +9,21 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Kirim Pengingat & Konfirmasi Kehadiran</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Kirim pengingat acara (H-3, H-1, atau Hari-H) kepada peserta terdaftar dengan opsi konfirmasi kehadiran Yes/No dan lampiran flyer acara.</p>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight" data-i18n="rem_title">Kirim Pengingat & Konfirmasi Kehadiran</h1>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="rem_subtitle">Kirim pengingat acara (H-3, H-1, atau Hari-H) kepada peserta terdaftar dengan opsi konfirmasi kehadiran Yes/No dan lampiran flyer acara.</p>
         </div>
 
         <div class="flex items-center flex-wrap gap-2">
+            @if(auth()->user()?->isSuperAdmin())
             <!-- Pengaturan Twilio -->
             <a href="{{ route('admin.wa-settings') }}" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs">
-                <span>Pengaturan Twilio</span>
+                <span data-i18n="btn_twilio_short">Pengaturan Twilio</span>
             </a>
+            @endif
 
             <!-- Tombol Dashboard (Text-only) -->
             <a href="{{ route('admin.dashboard') }}" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all shadow-2xs">
-                <span>Dashboard</span>
+                <span data-i18n="btn_dashboard">Dashboard</span>
             </a>
         </div>
     </div>
@@ -39,7 +41,7 @@
         <div class="card-3d p-5 flex flex-col justify-between relative overflow-hidden">
             <div class="flex items-start justify-between">
                 <div>
-                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Peserta</span>
+                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block" data-i18n="rem_stat_total">Total Peserta</span>
                     <div class="flex items-baseline gap-2 mt-1.5">
                         <span class="text-3xl font-black text-slate-900 font-mono">{{ $totalPeserta }}</span>
                     </div>
@@ -51,7 +53,7 @@
                 </div>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-100">
-                <span class="text-[11px] text-slate-500 block">Pendaftar terverifikasi</span>
+                <span class="text-[11px] text-slate-500 block" data-i18n="rem_stat_verified">Pendaftar terverifikasi</span>
             </div>
         </div>
 
@@ -59,7 +61,7 @@
         <div class="card-3d p-5 flex flex-col justify-between relative overflow-hidden">
             <div class="flex items-start justify-between">
                 <div>
-                    <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">Pasti Hadir</span>
+                    <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block" data-i18n="filter_rsvp_attending">Pasti Hadir</span>
                     <div class="flex items-baseline gap-2 mt-1.5">
                         <span class="text-3xl font-black text-emerald-600 font-mono">{{ $totalHadir }}</span>
                         <span class="text-xs font-semibold text-slate-400">
@@ -85,7 +87,7 @@
         <div class="card-3d p-5 flex flex-col justify-between relative overflow-hidden">
             <div class="flex items-start justify-between">
                 <div>
-                    <span class="text-[11px] font-bold text-rose-700 uppercase tracking-wider block">Berhalangan</span>
+                    <span class="text-[11px] font-bold text-rose-700 uppercase tracking-wider block" data-i18n="filter_rsvp_declined">Berhalangan</span>
                     <div class="flex items-baseline gap-2 mt-1.5">
                         <span class="text-3xl font-black text-rose-600 font-mono">{{ $totalBatal }}</span>
                         <span class="text-xs font-semibold text-slate-400">
