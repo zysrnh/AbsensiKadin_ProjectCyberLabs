@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -9,38 +10,118 @@ use Illuminate\Support\Facades\File;
 class EventSettingController extends Controller
 {
     /**
-     * Tampilkan halaman pengaturan informasi acara
+     * Pindah Event Aktif di Sidebar (termasuk mode 'all' untuk pantau keseluruhan)
      */
-    public function index()
+    public function switchEvent(Request $request)
     {
-        $settings = [
-            'event_title' => Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
-            'event_organizer' => Setting::get('event_organizer', 'Wonderful'),
-            'event_date' => Setting::get('event_date', '27 Oktober 2026'),
-            'event_time' => Setting::get('event_time', '15.30 - 19.00 WIB'),
-            'event_venue_name' => Setting::get('event_venue_name', 'SCBD Area'),
-            'event_venue_address' => Setting::get('event_venue_address', 'SCBD Area, Jakarta Selatan'),
-            'event_maps_url' => Setting::get('event_maps_url', 'https://maps.google.com/?q=SCBD+Jakarta'),
-            'event_maps_iframe' => Setting::get('event_maps_iframe', ''),
-            'event_dresscode' => Setting::get('event_dresscode', 'By invitation only. Kindly confirm your attendance with the GWI team'),
-            'event_description' => Setting::get('event_description', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
-            'event_flyer' => Setting::get('event_flyer', ''),
-            'event_flyer_fit' => Setting::get('event_flyer_fit', 'contain'),
-            'display_welcome_text' => Setting::get('display_welcome_text', 'Selamat Datang di'),
-            'display_event_title' => Setting::get('display_event_title', 'Wonderful 2026'),
-            'display_instruction_text' => Setting::get('display_instruction_text', 'Silakan arahkan tiket QR Anda pada meja registrasi. Layar ini akan otomatis menampilkan verifikasi kehadiran secara real-time.'),
-        ];
+        $eventId = $request->input('event_id');
 
-        return view('admin.event-settings', compact('settings'));
+        if ($eventId === 'all') {
+            session(['active_event_id' => 'all']);
+        } else {
+            $event = Event::findOrFail($eventId);
+            session(['active_event_id' => $event->id]);
+        }
+
+        return redirect()->back()->with('success', $eventId === 'all'
+            ? 'Menampilkan data gabungan dari seluruh event.'
+            : 'Berhasil beralih ke event: ' . ($event->title ?? ''));
     }
 
     /**
-     * Simpan pembaruan pengaturan acara
+     * Tampilkan halaman manajemen & pengaturan informasi acara (Multi-Event)
+     */
+    public function index(Request $request)
+    {
+        $events = Event::withCount(['participants', 'invitationGuests'])->orderBy('id')->get();
+
+        if ($request->filled('event_id')) {
+            $selected = Event::find($request->input('event_id'));
+            if ($selected) {
+                session(['active_event_id' => $selected->id]);
+            }
+        }
+
+        $activeEvent = Event::currentAdminEvent() ?? $events->first();
+
+        $settings = [
+            'event_id' => $activeEvent?->id,
+            'event_slug' => $activeEvent?->slug ?? 'event',
+            'event_title' => $activeEvent?->title ?? 'The Executive Roundtable',
+            'event_organizer' => $activeEvent?->organizer ?? 'Wonderful',
+            'event_date' => $activeEvent?->date ?? '',
+            'event_time' => $activeEvent?->time ?? '',
+            'event_venue_name' => $activeEvent?->venue_name ?? '',
+            'event_venue_address' => $activeEvent?->venue_address ?? '',
+            'event_maps_url' => $activeEvent?->maps_url ?? '',
+            'event_maps_iframe' => $activeEvent?->maps_iframe ?? '',
+            'event_dresscode' => $activeEvent?->dresscode ?? '',
+            'event_description' => $activeEvent?->description ?? '',
+            'event_flyer' => $activeEvent?->flyer ?? '',
+            'event_flyer_fit' => $activeEvent?->flyer_fit ?? 'contain',
+            'display_welcome_text' => $activeEvent?->display_welcome_text ?? 'Selamat Datang di',
+            'display_event_title' => $activeEvent?->display_event_title ?? 'Wonderful 2026',
+            'display_instruction_text' => $activeEvent?->display_instruction_text ?? 'Silakan arahkan tiket QR Anda pada meja registrasi.',
+            'registration_quota' => $activeEvent?->registration_quota,
+            'is_active' => $activeEvent?->is_active ?? true,
+        ];
+
+        return view('admin.event-settings', compact('settings', 'events', 'activeEvent'));
+    }
+
+    /**
+     * Buat Event Baru (Multi-Event)
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'organizer' => 'nullable|string|max:255',
+            'date' => 'required|string|max:100',
+            'time' => 'required|string|max:100',
+            'venue_name' => 'required|string|max:255',
+            'venue_address' => 'required|string|max:500',
+            'dresscode' => 'nullable|string|max:255',
+            'registration_quota' => 'nullable|integer|min:1',
+        ]);
+
+        $slug = Event::generateUniqueSlug($validated['title']);
+
+        $event = Event::create([
+            'slug' => $slug,
+            'title' => $validated['title'],
+            'organizer' => $validated['organizer'] ?: 'Wonderful',
+            'date' => $validated['date'],
+            'time' => $validated['time'],
+            'venue_name' => $validated['venue_name'],
+            'venue_address' => $validated['venue_address'],
+            'dresscode' => $validated['dresscode'] ?: 'Business Formal / Batik',
+            'description' => $validated['title'],
+            'display_welcome_text' => 'Selamat Datang di',
+            'display_event_title' => $validated['title'],
+            'display_instruction_text' => 'Silakan arahkan tiket QR Anda pada meja registrasi. Layar ini akan otomatis menampilkan verifikasi kehadiran secara real-time.',
+            'registration_quota' => $validated['registration_quota'] ?? null,
+            'is_active' => true,
+        ]);
+
+        session(['active_event_id' => $event->id]);
+
+        return redirect()->route('admin.event-settings', ['event_id' => $event->id])
+            ->with('success', "Event baru \"{$event->title}\" berhasil dibuat dengan link unik /event/{$event->slug}!");
+    }
+
+    /**
+     * Simpan pembaruan pengaturan acara untuk Event yang sedang aktif
      */
     public function update(Request $request)
     {
+        $event = $request->filled('event_id')
+            ? Event::findOrFail($request->input('event_id'))
+            : (Event::currentAdminEvent() ?? Event::firstOrFail());
+
         $validated = $request->validate([
             'event_title' => 'required|string|max:255',
+            'event_slug' => 'nullable|string|max:120|alpha_dash',
             'event_organizer' => 'nullable|string|max:255',
             'event_date' => 'required|string|max:100',
             'event_time' => 'required|string|max:100',
@@ -55,27 +136,18 @@ class EventSettingController extends Controller
             'display_welcome_text' => 'nullable|string|max:255',
             'display_event_title' => 'nullable|string|max:255',
             'display_instruction_text' => 'nullable|string|max:1000',
-        ], [
-            'flyer_file.image' => 'File flyer harus berupa format gambar (JPG, PNG, WEBP, atau AVIF).',
-            'flyer_file.mimes' => 'Format file flyer yang diperbolehkan hanya JPG, JPEG, PNG, WEBP, atau AVIF.',
-            'flyer_file.max' => 'Ukuran file flyer terlalu besar, maksimal 10 MB.',
-            'event_title.required' => 'Judul / nama acara wajib diisi.',
-            'event_date.required' => 'Tanggal acara wajib diisi.',
-            'event_time.required' => 'Waktu acara wajib diisi.',
-            'event_venue_name.required' => 'Nama gedung / ballroom wajib diisi.',
-            'event_venue_address.required' => 'Alamat lengkap venue wajib diisi.',
-            'event_dresscode.required' => 'Dresscode acara wajib diisi.',
+            'registration_quota' => 'nullable|integer|min:1',
+            'is_active' => 'nullable|boolean',
         ]);
 
-        // Hapus flyer jika ada permintaan hapus
+        $flyerPath = $event->flyer;
         if ($request->input('remove_flyer') == '1') {
-            Setting::set('event_flyer', '');
+            $flyerPath = '';
         }
 
-        // Simpan flyer jika ada upload
         if ($request->hasFile('flyer_file')) {
             $file = $request->file('flyer_file');
-            $filename = 'flyer_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = 'flyer_' . $event->id . '_' . time() . '.' . $file->getClientOriginalExtension();
             $destinationPath = public_path('uploads/flyers');
 
             if (!File::exists($destinationPath)) {
@@ -83,26 +155,57 @@ class EventSettingController extends Controller
             }
 
             $file->move($destinationPath, $filename);
-            Setting::set('event_flyer', 'uploads/flyers/' . $filename);
+            $flyerPath = 'uploads/flyers/' . $filename;
         }
 
-        // Simpan preferensi proporsi tampilan flyer (contain vs cover)
-        Setting::set('event_flyer_fit', $request->input('event_flyer_fit', 'contain'));
+        $slugInput = trim((string) ($validated['event_slug'] ?? ''));
+        $slug = $slugInput !== ''
+            ? Event::generateUniqueSlug($slugInput, $event->id)
+            : $event->slug;
 
-        Setting::set('event_title', $validated['event_title']);
-        Setting::set('event_organizer', $validated['event_organizer'] ?? 'Wonderful');
-        Setting::set('event_date', $validated['event_date']);
-        Setting::set('event_time', $validated['event_time']);
-        Setting::set('event_venue_name', $validated['event_venue_name']);
-        Setting::set('event_venue_address', $validated['event_venue_address']);
-        Setting::set('event_maps_url', $validated['event_maps_url'] ?? null);
-        Setting::set('event_maps_iframe', $validated['event_maps_iframe'] ?? null);
-        Setting::set('event_dresscode', $validated['event_dresscode']);
-        Setting::set('event_description', $validated['event_description'] ?? null);
-        Setting::set('display_welcome_text', $validated['display_welcome_text'] ?? 'Selamat Datang di');
-        Setting::set('display_event_title', $validated['display_event_title'] ?? 'Wonderful 2026');
-        Setting::set('display_instruction_text', $validated['display_instruction_text'] ?? 'Silakan arahkan tiket QR Anda pada meja registrasi. Layar ini akan otomatis menampilkan verifikasi kehadiran secara real-time.');
+        $event->update([
+            'slug' => $slug,
+            'title' => $validated['event_title'],
+            'organizer' => $validated['event_organizer'] ?? 'Wonderful',
+            'date' => $validated['event_date'],
+            'time' => $validated['event_time'],
+            'venue_name' => $validated['event_venue_name'],
+            'venue_address' => $validated['event_venue_address'],
+            'maps_url' => $validated['event_maps_url'] ?? null,
+            'maps_iframe' => $validated['event_maps_iframe'] ?? null,
+            'dresscode' => $validated['event_dresscode'],
+            'description' => $validated['event_description'] ?? null,
+            'flyer' => $flyerPath,
+            'flyer_fit' => $request->input('event_flyer_fit', 'contain'),
+            'display_welcome_text' => $validated['display_welcome_text'] ?? 'Selamat Datang di',
+            'display_event_title' => $validated['display_event_title'] ?? $validated['event_title'],
+            'display_instruction_text' => $validated['display_instruction_text'] ?? 'Silakan arahkan tiket QR Anda pada meja registrasi.',
+            'registration_quota' => $validated['registration_quota'] ?? null,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
 
-        return redirect()->route('admin.event-settings')->with('success', 'Pengaturan acara berhasil diperbarui!');
+        session(['active_event_id' => $event->id]);
+
+        return redirect()->route('admin.event-settings', ['event_id' => $event->id])
+            ->with('success', "Pengaturan event \"{$event->title}\" berhasil diperbarui!");
+    }
+
+    /**
+     * Hapus Event (minimal harus tersisa 1 event)
+     */
+    public function destroy(Event $event)
+    {
+        if (Event::count() <= 1) {
+            return redirect()->back()->with('error', 'Minimal harus ada 1 event di sistem.');
+        }
+
+        $title = $event->title;
+        $event->delete();
+
+        $next = Event::orderBy('id')->first();
+        session(['active_event_id' => $next?->id]);
+
+        return redirect()->route('admin.event-settings')
+            ->with('success', "Event \"{$title}\" berhasil dihapus.");
     }
 }

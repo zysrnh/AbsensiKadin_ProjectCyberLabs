@@ -513,7 +513,7 @@
                 </p>
 
                 <!-- Tombol Putih Besar "Minta untuk Bergabung / Request to Join" -->
-                <a href="{{ route('participants.create') }}" 
+                <a href="{{ isset($event) && $event ? route('events.register', $event->slug) : route('participants.create') }}" 
                    class="btn-glow-white w-full py-3.5 px-6 font-black text-xs sm:text-sm tracking-wide rounded-xl flex items-center justify-center gap-2 cursor-pointer text-center shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all">
                     <span data-i18n="btn_request_join">Minta untuk Bergabung</span>
                     <svg class="w-4 h-4 text-neutral-950 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -821,7 +821,7 @@
                     Selamat datang! Untuk mengikuti acara ini, silakan daftar di bawah.
                 </p>
 
-                <a href="{{ route('participants.create') }}" 
+                <a href="{{ isset($event) && $event ? route('events.register', $event->slug) : route('participants.create') }}" 
                    class="btn-glow-white w-full py-4 px-6 font-black text-sm tracking-wide rounded-xl flex items-center justify-center gap-2 cursor-pointer text-center shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all">
                     <span data-i18n="btn_request_join">Minta untuk Bergabung</span>
                     <svg class="w-4 h-4 text-neutral-950 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

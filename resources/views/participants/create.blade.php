@@ -239,7 +239,7 @@
         @endif
 
         <!-- Formulir Form Action POST -->
-        <form action="{{ route('participants.store') }}" method="POST" class="space-y-4">
+        <form action="{{ isset($event) && $event ? route('events.store', $event->slug) : route('participants.store') }}" method="POST" class="space-y-4">
             @csrf
 
             <!-- 1. Nama Lengkap -->

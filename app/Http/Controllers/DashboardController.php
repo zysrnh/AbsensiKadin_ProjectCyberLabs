@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Participant;
 use App\Models\Setting;
 use App\Services\ExcelExportService;
@@ -17,7 +18,13 @@ class DashboardController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Participant::query();
+        $activeEvent = Event::currentAdminEvent();
+        $isAllEvents = Event::isAllEventsMode();
+
+        $query = Participant::with('event');
+        if ($activeEvent) {
+            $query->where('event_id', $activeEvent->id);
+        }
 
         // Filter Pencarian
         if ($request->filled('search')) {
@@ -62,16 +69,19 @@ class DashboardController extends Controller
 
         $participants = $query->latest()->paginate(15)->withQueryString();
 
-        // Kalkulasi Statistik Admin
-        $total = Participant::count();
-        $attended = Participant::where('status', 'attended')->count();
-        $registered = Participant::where('status', 'registered')->count();
-        $todayRegistered = Participant::whereDate('created_at', today())->count();
+        // Kalkulasi Statistik Admin (terisolasi per Event Aktif, atau gabungan jika mode 'all')
+        $baseStatsQuery = Participant::query()
+            ->when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id));
+
+        $total = (clone $baseStatsQuery)->count();
+        $attended = (clone $baseStatsQuery)->where('status', 'attended')->count();
+        $registered = (clone $baseStatsQuery)->where('status', 'registered')->count();
+        $todayRegistered = (clone $baseStatsQuery)->whereDate('created_at', today())->count();
         $rate = $total > 0 ? round(($attended / $total) * 100, 1) : 0;
 
-        $rsvpAttending = Participant::where('rsvp_status', 'attending')->count();
-        $rsvpDeclined = Participant::where('rsvp_status', 'declined')->count();
-        $rsvpPending = Participant::where(function ($q) {
+        $rsvpAttending = (clone $baseStatsQuery)->where('rsvp_status', 'attending')->count();
+        $rsvpDeclined = (clone $baseStatsQuery)->where('rsvp_status', 'declined')->count();
+        $rsvpPending = (clone $baseStatsQuery)->where(function ($q) {
             $q->whereNull('rsvp_status')->orWhere('rsvp_status', 'pending');
         })->count();
 
@@ -87,19 +97,21 @@ class DashboardController extends Controller
         ];
 
         // 5 Absensi Terkini
-        $recentCheckins = Participant::where('status', 'attended')
+        $recentCheckins = (clone $baseStatsQuery)
+            ->where('status', 'attended')
             ->orderByDesc('attended_at')
             ->limit(5)
             ->get();
 
         // Daftar unik industri untuk filter dropdown
-        $industries = Participant::whereNotNull('industry')
+        $industries = (clone $baseStatsQuery)
+            ->whereNotNull('industry')
             ->where('industry', '!=', '')
             ->distinct()
             ->orderBy('industry')
             ->pluck('industry');
 
-        return view('admin.dashboard', compact('participants', 'stats', 'recentCheckins', 'industries'));
+        return view('admin.dashboard', compact('participants', 'stats', 'recentCheckins', 'industries', 'activeEvent', 'isAllEvents'));
     }
 
     /**
@@ -403,9 +415,13 @@ class DashboardController extends Controller
      */
     public function exportExcel(Request $request, ExcelExportService $exporter)
     {
-        $fileName = 'laporan_peserta_' . date('Y-m-d_His') . '.xlsx';
+        $activeEvent = Event::currentAdminEvent();
+        $fileName = 'laporan_peserta_' . ($activeEvent ? $activeEvent->slug . '_' : 'semua_event_') . date('Y-m-d_His') . '.xlsx';
 
-        $query = Participant::query();
+        $query = Participant::with('event');
+        if ($activeEvent) {
+            $query->where('event_id', $activeEvent->id);
+        }
 
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
@@ -544,18 +560,21 @@ class DashboardController extends Controller
         $filePath = null;
         try {
             $filePath = $importer->resolveTempFile($validated['temp_token'], $validated['extension']);
+            $targetEventId = Event::currentAdminEvent()?->id ?? Event::defaultPublicEvent()?->id;
 
             $existingPhones = [];
             $existingEmails = [];
             $existingTokens = [];
 
-            foreach (Participant::select('phone', 'email', 'qr_token')->cursor() as $existing) {
-                $pKey = $importer->normalizePhoneKey($existing->phone);
-                if ($pKey !== '') {
-                    $existingPhones[$pKey] = true;
-                }
-                if (!empty($existing->email)) {
-                    $existingEmails[strtolower(trim($existing->email))] = true;
+            foreach (Participant::select('event_id', 'phone', 'email', 'qr_token')->cursor() as $existing) {
+                if ((int) $existing->event_id === (int) $targetEventId) {
+                    $pKey = $importer->normalizePhoneKey($existing->phone);
+                    if ($pKey !== '') {
+                        $existingPhones[$pKey] = true;
+                    }
+                    if (!empty($existing->email)) {
+                        $existingEmails[strtolower(trim($existing->email))] = true;
+                    }
                 }
                 $existingTokens[$existing->qr_token] = true;
             }
@@ -596,6 +615,7 @@ class DashboardController extends Controller
                 $existingTokens[$qrToken] = true;
 
                 $batch[] = [
+                    'event_id' => $targetEventId,
                     'name' => $name !== '' ? $name : 'Peserta',
                     'phone' => $phone !== '' ? $phone : '-',
                     'email' => $email !== '' ? $email : null,

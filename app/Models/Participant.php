@@ -10,6 +10,7 @@ class Participant extends Model
     use HasFactory;
 
     protected $fillable = [
+        'event_id',
         'name',
         'company',
         'position',
@@ -24,6 +25,11 @@ class Participant extends Model
         'rsvp_at',
         'notes',
     ];
+
+    public function event()
+    {
+        return $this->belongsTo(Event::class);
+    }
 
     protected $casts = [
         'attended_at' => 'datetime',

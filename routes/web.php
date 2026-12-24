@@ -7,11 +7,14 @@ use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\WaSettingController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Publik: Undangan Digital & Form Registrasi Pendaftaran Ala Luma
+// Halaman Publik: Undangan Digital & Form Registrasi Pendaftaran (Multi-Event & Default Fallback)
 Route::get('/', [ParticipantController::class, 'event'])->name('home');
 Route::get('/invitation', [ParticipantController::class, 'event'])->name('participants.invitation');
 Route::get('/register', [ParticipantController::class, 'create'])->name('participants.create');
 Route::post('/register', [ParticipantController::class, 'store'])->name('participants.store');
+Route::get('/event/{slug}', [ParticipantController::class, 'event'])->name('events.show');
+Route::get('/event/{slug}/register', [ParticipantController::class, 'create'])->name('events.register');
+Route::post('/event/{slug}/register', [ParticipantController::class, 'store'])->name('events.store');
 Route::get('/requested/{token}', [ParticipantController::class, 'requested'])->name('participants.requested');
 
 // Tiket QR Peserta & Endpoint Raw Image untuk Twilio MediaUrl
@@ -33,6 +36,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Panel Admin: Diproteksi Middleware Auth
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', fn () => redirect()->route('admin.dashboard'));
+    Route::post('/switch-event', [EventSettingController::class, 'switchEvent'])->name('admin.switch-event');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::post('/participants/{participant}/toggle-checkin', [DashboardController::class, 'toggleCheckin'])->name('admin.participants.toggle');
     Route::post('/participants/{participant}/twilio', [WaSettingController::class, 'blastTwilio'])->name('admin.participants.twilio');
@@ -81,9 +85,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     // Upload Flyer WhatsApp AJAX
     Route::post('/wa/upload-flyer', [WaSettingController::class, 'uploadFlyer'])->name('admin.wa.upload-flyer');
 
-    // Pengaturan Acara (Luma Event Landing)
+    // Pengaturan Acara (Multi-Event)
     Route::get('/event-settings', [EventSettingController::class, 'index'])->name('admin.event-settings');
     Route::post('/event-settings', [EventSettingController::class, 'update'])->name('admin.event-settings.update');
+    Route::post('/event-settings/create', [EventSettingController::class, 'store'])->name('admin.event-settings.store');
+    Route::delete('/event-settings/{event}', [EventSettingController::class, 'destroy'])->name('admin.event-settings.destroy');
 
     // Scanner Presensi Admin
     Route::get('/scan', function () {

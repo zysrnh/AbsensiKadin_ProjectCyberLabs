@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\InvitationGuest;
 use App\Models\Participant;
 use App\Models\Setting;
@@ -270,19 +271,22 @@ class WaSettingController extends Controller
         $eventFlyer = Setting::get('event_flyer', '');
         $eventFlyerUrl = !empty($eventFlyer) ? asset($eventFlyer) : '';
 
+        $activeEvent = Event::currentAdminEvent();
+        $fallbackEvent = $activeEvent ?? Event::defaultPublicEvent();
+
         $eventSettings = [
-            'nama_acara' => Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
-            'tanggal' => Setting::get('event_date', '27 Oktober 2026'),
-            'waktu' => Setting::get('event_time', '15.30 - 19.00 WIB'),
-            'venue' => Setting::get('event_venue_name', 'SCBD Area'),
-            'dresscode' => Setting::get('event_dresscode', 'By invitation only. Kindly confirm your attendance with the GWI team'),
-            'link_form' => route('participants.invitation'),
+            'nama_acara' => $fallbackEvent?->title ?? Setting::get('event_title', 'The Executive Roundtable'),
+            'tanggal' => $fallbackEvent?->date ?? Setting::get('event_date', '27 Oktober 2026'),
+            'waktu' => $fallbackEvent?->time ?? Setting::get('event_time', '15.30 - 19.00 WIB'),
+            'venue' => $fallbackEvent?->venue_name ?? Setting::get('event_venue_name', 'SCBD Area'),
+            'dresscode' => $fallbackEvent?->dresscode ?? Setting::get('event_dresscode', 'By invitation only'),
+            'link_form' => $fallbackEvent ? route('events.show', $fallbackEvent->slug) : route('participants.invitation'),
             'batas_waktu' => $deadlineEnabled ? $deadlineText : 'Sesuai kuota tersedia',
-            'link_flyer' => $eventFlyerUrl ?: route('home'),
+            'link_flyer' => ($fallbackEvent && !empty($fallbackEvent->flyer)) ? asset($fallbackEvent->flyer) : ($eventFlyerUrl ?: route('home')),
         ];
 
-        $participants = Participant::latest()->get();
-        $invitationGuests = InvitationGuest::latest()->get();
+        $participants = Participant::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
+        $invitationGuests = InvitationGuest::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
         $contentSidInvitation = Setting::get('twilio_invitation_template_id', '');
 
         return view('admin.invitation', compact(
@@ -312,7 +316,10 @@ class WaSettingController extends Controller
             'sub_industry' => 'nullable|string|max:255',
         ]);
 
+        $targetEventId = Event::currentAdminEvent()?->id ?? Event::defaultPublicEvent()?->id;
+
         $guest = InvitationGuest::create([
+            'event_id' => $targetEventId,
             'name' => $validated['name'],
             'phone' => $validated['phone'],
             'email' => $validated['email'] ?? null,
@@ -349,7 +356,11 @@ class WaSettingController extends Controller
      */
     public function exportGuestsExcel(Request $request, ExcelExportService $exporter)
     {
+        $activeEvent = Event::currentAdminEvent();
         $query = InvitationGuest::query();
+        if ($activeEvent) {
+            $query->where('event_id', $activeEvent->id);
+        }
 
         if ($request->filled('industry')) {
             $query->where('industry', $request->input('industry'));
@@ -426,11 +437,12 @@ class WaSettingController extends Controller
         $filePath = null;
         try {
             $filePath = $importer->resolveTempFile($validated['temp_token'], $validated['extension']);
+            $targetEventId = Event::currentAdminEvent()?->id ?? Event::defaultPublicEvent()?->id;
 
-            // Ambil key duplikat yang sudah ada di DB agar skip duplikat cepat O(1)
+            // Ambil key duplikat yang sudah ada di event aktif agar skip duplikat cepat O(1)
             $existingPhones = [];
             $existingEmails = [];
-            foreach (InvitationGuest::select('phone', 'email')->cursor() as $existing) {
+            foreach (InvitationGuest::where('event_id', $targetEventId)->select('phone', 'email')->cursor() as $existing) {
                 $pKey = $importer->normalizePhoneKey($existing->phone);
                 if ($pKey !== '') {
                     $existingPhones[$pKey] = true;
@@ -472,6 +484,7 @@ class WaSettingController extends Controller
                 }
 
                 $batch[] = [
+                    'event_id' => $targetEventId,
                     'name' => $name !== '' ? $name : 'Bapak/Ibu Pimpinan',
                     'phone' => $phone !== '' ? $phone : '-',
                     'email' => $email !== '' ? $email : null,
@@ -769,7 +782,8 @@ class WaSettingController extends Controller
             'Wonderful',
         ], $template);
 
-        $participants = Participant::latest()->get();
+        $activeEvent = Event::currentAdminEvent();
+        $participants = Participant::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
 
         // Sample peserta untuk live preview di samping kanan
         $sample = $participants->first() ?? new Participant([
@@ -933,7 +947,8 @@ class WaSettingController extends Controller
         ], $reminderTemplate);
 
         $contentSidReminder = Setting::get('twilio_reminder_template_id', '');
-        $participants = Participant::latest()->get();
+        $activeEvent = Event::currentAdminEvent();
+        $participants = Participant::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
 
         $eventFlyer = Setting::get('event_flyer', '');
         $eventFlyerUrl = !empty($eventFlyer) ? asset($eventFlyer) : '';

@@ -177,8 +177,48 @@
                 </button>
             </div>
 
+            @php
+                $sidebarEvents = \App\Models\Event::orderBy('id')->get();
+                $currentSidebarEvent = \App\Models\Event::currentAdminEvent();
+                $isAllEventsMode = \App\Models\Event::isAllEventsMode();
+                $activePublicFormUrl = $currentSidebarEvent
+                    ? route('events.register', $currentSidebarEvent->slug)
+                    : route('participants.create');
+            @endphp
+
+            <!-- Penanda & Switcher Event Aktif -->
+            <div class="px-3.5 pt-3 pb-2 border-b border-slate-800/80 bg-slate-950/50">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest {{ $isAllEventsMode ? 'text-amber-400' : 'text-emerald-400' }} flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $isAllEventsMode ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
+                        {{ $isAllEventsMode ? 'Mode Pantau Semua' : 'Event Aktif' }}
+                    </span>
+                    <a href="{{ route('admin.event-settings') }}" class="text-[10px] text-slate-400 hover:text-white underline">Kelola</a>
+                </div>
+                <form action="{{ route('admin.switch-event') }}" method="POST">
+                    @csrf
+                    <select name="event_id" onchange="this.form.submit()" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-lg focus:outline-none focus:border-blue-500 cursor-pointer truncate">
+                        @foreach($sidebarEvents as $ev)
+                            <option value="{{ $ev->id }}" {{ (!$isAllEventsMode && $currentSidebarEvent && $currentSidebarEvent->id === $ev->id) ? 'selected' : '' }}>
+                                {{ \Illuminate\Support\Str::limit($ev->title, 28) }}{{ !$ev->is_active ? ' (Nonaktif)' : '' }}
+                            </option>
+                        @endforeach
+                        @if(auth()->user()?->isSuperAdmin() ?? true)
+                            <option value="all" {{ $isAllEventsMode ? 'selected' : '' }}>
+                                ★ Semua Event (Pantau Keseluruhan)
+                            </option>
+                        @endif
+                    </select>
+                </form>
+                @if($currentSidebarEvent)
+                    <p class="text-[10px] text-slate-400 mt-1.5 truncate" title="{{ $currentSidebarEvent->title }}">
+                        Slug: <span class="font-mono text-slate-300">/event/{{ $currentSidebarEvent->slug }}</span>
+                    </p>
+                @endif
+            </div>
+
             <!-- Navigation Links -->
-            <div class="p-3.5 space-y-4 overflow-y-auto max-h-[calc(100vh-145px)]">
+            <div class="p-3.5 space-y-4 overflow-y-auto max-h-[calc(100vh-250px)]">
                 
                 <!-- Section 1: Operasional Presensi -->
                 <div class="space-y-1">
@@ -279,7 +319,7 @@
                     <span class="px-3 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block mb-1.5" data-i18n="sb_section_external">
                         Tautan Eksternal
                     </span>
-                    <a href="{{ route('participants.create') }}" 
+                    <a href="{{ $activePublicFormUrl }}" 
                        target="_blank" 
                        rel="noopener noreferrer"
                        class="flex items-center justify-between px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white rounded-xl transition-all">
@@ -344,6 +384,9 @@
                     <span class="hidden sm:inline text-xs font-semibold text-slate-500 shrink-0" data-i18n="breadcrumb_brand">Wonderful Presensi</span>
                     <span class="hidden sm:inline text-slate-300">/</span>
                     <span class="text-xs font-bold text-slate-900 truncate" data-i18n="page_dashboard">@yield('page_title', 'Admin Dashboard')</span>
+                    <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $isAllEventsMode ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-blue-50 text-blue-800 border-blue-200' }} truncate max-w-[200px]">
+                        {{ $isAllEventsMode ? 'Semua Event' : ($currentSidebarEvent?->title ?? 'Default') }}
+                    </span>
                 </div>
             </div>
 
@@ -361,7 +404,7 @@
                     <button type="button" onclick="setAdminLanguage('en')" id="adminLangBtnEn" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-500 hover:text-slate-900">EN</button>
                 </div>
 
-                <a href="{{ route('participants.create') }}" target="_blank" class="btn-3d-dark px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 border border-slate-900">
+                <a href="{{ $activePublicFormUrl }}" target="_blank" class="btn-3d-dark px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 border border-slate-900">
                     <span class="hidden sm:inline" data-i18n="top_form_public">Form Publik</span>
                     <span class="sm:hidden text-[11px]" data-i18n="top_form_public">Form</span>
                 </a>

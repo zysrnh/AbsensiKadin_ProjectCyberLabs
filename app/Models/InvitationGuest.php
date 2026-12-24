@@ -10,6 +10,7 @@ class InvitationGuest extends Model
     use HasFactory;
 
     protected $fillable = [
+        'event_id',
         'name',
         'phone',
         'email',
@@ -20,6 +21,11 @@ class InvitationGuest extends Model
         'status',
         'sent_at',
     ];
+
+    public function event()
+    {
+        return $this->belongsTo(Event::class);
+    }
 
     protected $casts = [
         'sent_at' => 'datetime',

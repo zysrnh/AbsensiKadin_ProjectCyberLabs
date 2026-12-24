@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Participant;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -10,34 +11,69 @@ use Illuminate\Support\Str;
 class ParticipantController extends Controller
 {
     /**
-     * Tampilkan landing page informasi acara di route /
+     * Resolve event dari slug atau fallback ke event default aktif
      */
-    public function event(Request $request)
+    private function resolvePublicEvent(?string $slug = null): ?Event
     {
+        if ($slug) {
+            return Event::where('slug', $slug)->firstOrFail();
+        }
+
+        return Event::defaultPublicEvent();
+    }
+
+    /**
+     * Tampilkan landing page informasi acara di route / atau /event/{slug}
+     */
+    public function event(Request $request, ?string $slug = null)
+    {
+        $event = $this->resolvePublicEvent($slug);
         $showEnvelope = !$request->has('direct');
-        $settings = $this->getEventSettings();
-        $isExpired = $this->checkIsExpired($settings);
+        $settings = $this->getEventSettings($event);
+        $isExpired = $event ? $event->isRegistrationClosed() : $this->checkIsExpired($settings);
 
-        return view('participants.event', compact('settings', 'isExpired', 'showEnvelope'));
+        return view('participants.event', compact('settings', 'isExpired', 'showEnvelope', 'event'));
     }
 
     /**
-     * Tampilkan form registrasi / pendaftaran di route /register
+     * Tampilkan form registrasi / pendaftaran di route /register atau /event/{slug}/register
      */
-    public function create(Request $request)
+    public function create(Request $request, ?string $slug = null)
     {
+        $event = $this->resolvePublicEvent($slug);
         $showEnvelope = false;
-        $settings = $this->getEventSettings();
-        $isExpired = $this->checkIsExpired($settings);
+        $settings = $this->getEventSettings($event);
+        $isExpired = $event ? $event->isRegistrationClosed() : $this->checkIsExpired($settings);
 
-        return view('participants.create', compact('settings', 'isExpired', 'showEnvelope'));
+        return view('participants.create', compact('settings', 'isExpired', 'showEnvelope', 'event'));
     }
 
     /**
-     * Helper load konfigurasi acara
+     * Helper load konfigurasi acara dari Event model (dengan fallback ke Setting lama)
      */
-    private function getEventSettings(): array
+    private function getEventSettings(?Event $event = null): array
     {
+        if ($event) {
+            return [
+                'event_title' => $event->title,
+                'event_organizer' => $event->organizer ?: 'Wonderful',
+                'event_date' => $event->date ?: '',
+                'event_time' => $event->time ?: '',
+                'event_venue_name' => $event->venue_name ?: '',
+                'event_venue_address' => $event->venue_address ?: '',
+                'event_maps_url' => $event->maps_url ?: 'https://maps.google.com/?q=Jakarta',
+                'event_maps_iframe' => $event->maps_iframe ?: '',
+                'event_dresscode' => $event->dresscode ?: 'By invitation only',
+                'event_description' => $event->description ?: '',
+                'event_flyer' => $event->flyer ?: '',
+                'event_flyer_fit' => $event->flyer_fit ?: 'contain',
+                'registration_deadline_enabled' => (bool) $event->registration_deadline_enabled,
+                'registration_deadline' => $event->registration_deadline ?: '',
+                'registration_deadline_text' => $event->registration_deadline_text ?: '',
+                'registration_quota' => $event->registration_quota,
+            ];
+        }
+
         return [
             'event_title' => Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
             'event_organizer' => Setting::get('event_organizer', 'Wonderful'),
@@ -75,21 +111,15 @@ class ParticipantController extends Controller
     /**
      * Simpan data registrasi dan generate QR Token unik
      */
-    public function store(Request $request)
+    public function store(Request $request, ?string $slug = null)
     {
-        // Proteksi jika pendaftaran sudah kadaluarsa
-        $deadlineEnabled = Setting::get('registration_deadline_enabled', '0') === '1';
-        $deadline = Setting::get('registration_deadline', '');
-        if ($deadlineEnabled && !empty($deadline)) {
-            try {
-                if (now()->greaterThan(\Carbon\Carbon::parse($deadline))) {
-                    return redirect()->back()
-                        ->withInput()
-                        ->with('error', 'Mohon maaf, periode pendaftaran untuk acara ini telah ditutup karena telah melewati batas waktu pendaftaran.');
-                }
-            } catch (\Throwable $e) {
-                // Abaikan error parse
-            }
+        $event = $this->resolvePublicEvent($slug);
+
+        // Proteksi jika pendaftaran sudah ditutup (kuota penuh / melewati batas waktu)
+        if ($event && $event->isRegistrationClosed()) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Mohon maaf, pendaftaran untuk acara ini sudah ditutup (kuota penuh atau melewati batas waktu).');
         }
 
         $validated = $request->validate([
@@ -117,6 +147,7 @@ class ParticipantController extends Controller
         } while (Participant::where('qr_token', $token)->exists());
 
         $participant = Participant::create([
+            'event_id' => $event?->id,
             'name' => $validated['name'],
             'phone' => $validated['phone'],
             'email' => $validated['email'],
