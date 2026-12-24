@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Participant;
 use App\Models\Setting;
+use App\Services\ExcelExportService;
+use App\Services\ExcelImportService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
@@ -25,6 +28,8 @@ class DashboardController extends Controller
                   ->orWhere('position', 'like', "%{$search}%")
                   ->orWhere('phone', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('industry', 'like', "%{$search}%")
+                  ->orWhere('sub_industry', 'like', "%{$search}%")
                   ->orWhere('qr_token', 'like', "%{$search}%");
             });
         }
@@ -32,6 +37,11 @@ class DashboardController extends Controller
         // Filter Status Kehadiran
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        // Filter Industri
+        if ($request->filled('industry')) {
+            $query->where('industry', $request->industry);
         }
 
         // Filter Status RSVP
@@ -82,7 +92,14 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('admin.dashboard', compact('participants', 'stats', 'recentCheckins'));
+        // Daftar unik industri untuk filter dropdown
+        $industries = Participant::whereNotNull('industry')
+            ->where('industry', '!=', '')
+            ->distinct()
+            ->orderBy('industry')
+            ->pluck('industry');
+
+        return view('admin.dashboard', compact('participants', 'stats', 'recentCheckins', 'industries'));
     }
 
     /**
@@ -341,6 +358,8 @@ class DashboardController extends Controller
                 'Nama Lengkap',
                 'Instansi / Perusahaan',
                 'Jabatan',
+                'Industri',
+                'Sub-Industri',
                 'Nomor WhatsApp',
                 'Email',
                 'Status Presensi',
@@ -363,9 +382,11 @@ class DashboardController extends Controller
                     $p->name,
                     $p->company,
                     $p->position,
+                    $p->industry ?? '-',
+                    $p->sub_industry ?? '-',
                     $p->phone,
                     $p->email ?? '-',
-                    $p->status === 'attended' ? 'HADIR' : 'BELUM HADIR',
+                    $p->status === 'attended' ? 'PRESENT ON SITE' : 'BELUM HADIR',
                     $rsvpLabel,
                     $p->attended_at ? $p->attended_at->format('d/m/Y H:i:s') : '-',
                     $p->rsvp_at ? $p->rsvp_at->format('d/m/Y H:i:s') : '-',
@@ -378,22 +399,25 @@ class DashboardController extends Controller
     }
 
     /**
-     * Export data pendaftar ke file Excel (XLS) ber-styling profesional
+     * Export data pendaftar ke file Excel (.xlsx) via OpenSpout (ringan untuk ribuan baris)
      */
-    public function exportExcel(Request $request)
+    public function exportExcel(Request $request, ExcelExportService $exporter)
     {
-        $fileName = 'laporan_presensi_clevel_2026_' . date('Y-m-d_His') . '.xls';
+        $fileName = 'laporan_peserta_' . date('Y-m-d_His') . '.xlsx';
 
         $query = Participant::query();
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('company', 'like', "%{$search}%")
+                  ->orWhere('position', 'like', "%{$search}%")
                   ->orWhere('phone', 'like', "%{$search}%")
                   ->orWhere('qr_token', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('industry', 'like', "%{$search}%")
+                  ->orWhere('sub_industry', 'like', "%{$search}%");
             });
         }
 
@@ -401,38 +425,218 @@ class DashboardController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        if ($request->filled('rsvp')) {
-            $query->where('rsvp_status', $request->input('rsvp'));
+        if ($request->filled('industry')) {
+            $query->where('industry', $request->input('industry'));
         }
 
-        $participants = $query->latest()->get();
-
-        $total = $participants->count();
-        $attended = $participants->where('status', 'attended')->count();
-        $unattended = $total - $attended;
-        $rate = $total > 0 ? round(($attended / $total) * 100, 1) : 0;
-
-        $stats = [
-            'total' => $total,
-            'attended' => $attended,
-            'unattended' => $unattended,
-            'rate' => $rate,
-        ];
-
-        $eventSettings = [
-            'title' => Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
-            'date' => Setting::get('event_date', '27 Oktober 2026'),
-        ];
+        if ($request->filled('rsvp')) {
+            if ($request->rsvp === 'pending') {
+                $query->where(function ($q) {
+                    $q->whereNull('rsvp_status')->orWhere('rsvp_status', 'pending');
+                });
+            } else {
+                $query->where('rsvp_status', $request->input('rsvp'));
+            }
+        }
 
         $headers = [
-            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
+            'No',
+            'Kode Tiket QR',
+            'Nama Lengkap',
+            'Email',
+            'Nomor WhatsApp',
+            'Perusahaan / Instansi',
+            'Jabatan',
+            'Industri',
+            'Sub-Industri',
+            'Status Kehadiran',
+            'Waktu Check-In',
+            'Status RSVP',
+            'Tanggal Daftar',
         ];
 
-        return response(view('admin.export-excel', compact('participants', 'stats', 'eventSettings')), 200, $headers);
+        $rowsGenerator = (function () use ($query) {
+            $no = 1;
+            foreach ($query->latest()->cursor() as $p) {
+                $rsvpLabel = match($p->rsvp_status) {
+                    'attending' => 'Konfirmasi Hadir',
+                    'declined' => 'Berhalangan',
+                    default => 'Menunggu Konfirmasi',
+                };
+
+                yield [
+                    $no++,
+                    $p->qr_token,
+                    $p->name,
+                    $p->email ?? '-',
+                    $p->phone,
+                    $p->company,
+                    $p->position,
+                    $p->industry ?? '-',
+                    $p->sub_industry ?? '-',
+                    $p->status === 'attended' ? 'Present on Site' : 'Belum Hadir',
+                    $p->attended_at ? $p->attended_at->format('d/m/Y H:i:s') : '-',
+                    $rsvpLabel,
+                    $p->created_at ? $p->created_at->format('d/m/Y H:i:s') : '-',
+                ];
+            }
+        })();
+
+        return $exporter->streamXlsx($fileName, $headers, $rowsGenerator);
+    }
+
+    /**
+     * Download Template Excel (.xlsx) untuk Import Peserta Terdaftar
+     */
+    public function downloadParticipantsTemplate(ExcelExportService $exporter)
+    {
+        $headers = ['Nama Lengkap', 'No. HP / WhatsApp', 'Email', 'Perusahaan', 'Jabatan', 'Industri', 'Sub-Industri'];
+        $sampleRows = [
+            ['Andi Wijaya', '081234567891', 'andi@teknologi.id', 'PT Teknologi Maju', 'VP Engineering', 'Technology', 'Cloud Infrastructure'],
+            ['Dewi Lestari', '6281299887766', 'dewi@energi.co.id', 'Energi Nusantara Tbk', 'Director of Strategy', 'Energy', 'Renewable Energy'],
+        ];
+
+        return $exporter->streamXlsx('template_import_peserta.xlsx', $headers, $sampleRows);
+    }
+
+    /**
+     * Preview Upload File Excel/CSV Peserta & Auto-Detect Kolom
+     */
+    public function previewParticipantsImport(Request $request, ExcelImportService $importer)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,csv,ods,txt|max:20480',
+        ]);
+
+        try {
+            $temp = $importer->storeTempFile($request->file('file'));
+            $preview = $importer->parsePreview($temp['path'], $temp['extension']);
+
+            return response()->json([
+                'success' => true,
+                'temp_token' => $temp['token'],
+                'extension' => $temp['extension'],
+                'headers' => $preview['headers'],
+                'mapping' => $preview['mapping'],
+                'preview_rows' => $preview['preview_rows'],
+                'total_rows' => $preview['total_rows'],
+                'target_fields' => ExcelImportService::TARGET_FIELDS,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Eksekusi Import File Excel/CSV Peserta ke Database (Batch Insert + Auto-Generate QR Token)
+     */
+    public function commitParticipantsImport(Request $request, ExcelImportService $importer)
+    {
+        $validated = $request->validate([
+            'temp_token' => 'required|string',
+            'extension' => 'required|string',
+            'mapping' => 'required|array',
+        ]);
+
+        $filePath = null;
+        try {
+            $filePath = $importer->resolveTempFile($validated['temp_token'], $validated['extension']);
+
+            $existingPhones = [];
+            $existingEmails = [];
+            $existingTokens = [];
+
+            foreach (Participant::select('phone', 'email', 'qr_token')->cursor() as $existing) {
+                $pKey = $importer->normalizePhoneKey($existing->phone);
+                if ($pKey !== '') {
+                    $existingPhones[$pKey] = true;
+                }
+                if (!empty($existing->email)) {
+                    $existingEmails[strtolower(trim($existing->email))] = true;
+                }
+                $existingTokens[$existing->qr_token] = true;
+            }
+
+            $batch = [];
+            $imported = 0;
+            $skipped = 0;
+            $now = now();
+
+            foreach ($importer->streamMappedRows($filePath, $validated['extension'], $validated['mapping']) as $row) {
+                $name = trim($row['name']);
+                $phone = trim($row['phone']);
+                $email = trim($row['email']);
+
+                if ($name === '' && $phone === '' && $email === '') {
+                    $skipped++;
+                    continue;
+                }
+
+                $pKey = $importer->normalizePhoneKey($phone);
+                $eKey = strtolower($email);
+
+                if (($pKey !== '' && isset($existingPhones[$pKey])) || ($eKey !== '' && isset($existingEmails[$eKey]))) {
+                    $skipped++;
+                    continue;
+                }
+
+                if ($pKey !== '') {
+                    $existingPhones[$pKey] = true;
+                }
+                if ($eKey !== '') {
+                    $existingEmails[$eKey] = true;
+                }
+
+                do {
+                    $qrToken = 'KD26-' . strtoupper(Str::random(8));
+                } while (isset($existingTokens[$qrToken]));
+                $existingTokens[$qrToken] = true;
+
+                $batch[] = [
+                    'name' => $name !== '' ? $name : 'Peserta',
+                    'phone' => $phone !== '' ? $phone : '-',
+                    'email' => $email !== '' ? $email : null,
+                    'company' => trim($row['company']) !== '' ? trim($row['company']) : '-',
+                    'position' => trim($row['position']) !== '' ? trim($row['position']) : '-',
+                    'industry' => trim($row['industry']) !== '' ? trim($row['industry']) : null,
+                    'sub_industry' => trim($row['sub_industry']) !== '' ? trim($row['sub_industry']) : null,
+                    'qr_token' => $qrToken,
+                    'status' => 'registered',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+
+                $imported++;
+
+                if (count($batch) >= 500) {
+                    Participant::insert($batch);
+                    $batch = [];
+                }
+            }
+
+            if (!empty($batch)) {
+                Participant::insert($batch);
+            }
+
+            return response()->json([
+                'success' => true,
+                'imported_count' => $imported,
+                'skipped_count' => $skipped,
+                'message' => "Berhasil mengimport {$imported} peserta baru" . ($skipped > 0 ? " ({$skipped} baris dilewati karena kosong/duplikat)." : '.'),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        } finally {
+            if ($filePath) {
+                $importer->deleteTempFile($filePath);
+            }
+        }
     }
 
     /**

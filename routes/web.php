@@ -40,6 +40,9 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/participants/bulk-delete', [DashboardController::class, 'bulkDestroy'])->name('admin.participants.bulk-destroy');
     Route::get('/export/csv', [DashboardController::class, 'exportCsv'])->name('admin.export.csv');
     Route::get('/export/excel', [DashboardController::class, 'exportExcel'])->name('admin.export.excel');
+    Route::get('/participants/import/template', [DashboardController::class, 'downloadParticipantsTemplate'])->name('admin.participants.import.template');
+    Route::post('/participants/import/preview', [DashboardController::class, 'previewParticipantsImport'])->name('admin.participants.import.preview');
+    Route::post('/participants/import/commit', [DashboardController::class, 'commitParticipantsImport'])->name('admin.participants.import.commit');
     
     // Cetak ID Card Lanyard / Name Tag Peserta
     Route::get('/participants/id-cards/bulk', [DashboardController::class, 'printBulkIdCards'])->name('admin.participants.id-cards.bulk');
@@ -58,6 +61,10 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/invitation/deadline', [WaSettingController::class, 'updateInvitationDeadline'])->name('admin.invitation.deadline');
     Route::post('/invitation/guests', [WaSettingController::class, 'storeInvitationGuest'])->name('admin.invitation.guests.store');
     Route::post('/invitation/guests/import', [WaSettingController::class, 'importInvitationGuests'])->name('admin.invitation.guests.import');
+    Route::get('/invitation/guests/template', [WaSettingController::class, 'downloadGuestsTemplate'])->name('admin.invitation.guests.template');
+    Route::get('/invitation/guests/export', [WaSettingController::class, 'exportGuestsExcel'])->name('admin.invitation.guests.export');
+    Route::post('/invitation/guests/import-preview', [WaSettingController::class, 'previewGuestsImport'])->name('admin.invitation.guests.import-preview');
+    Route::post('/invitation/guests/import-commit', [WaSettingController::class, 'commitGuestsImport'])->name('admin.invitation.guests.import-commit');
     Route::delete('/invitation/guests/{guest}', [WaSettingController::class, 'destroyInvitationGuest'])->name('admin.invitation.guests.destroy');
 
     // Kirim & Kelola Tiket Presensi QR Peserta

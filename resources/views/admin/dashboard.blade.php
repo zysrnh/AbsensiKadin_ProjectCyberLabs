@@ -19,7 +19,17 @@
                 <span data-i18n="btn_print_id_card">Cetak ID Card</span>
             </a>
 
-            <!-- Export Excel (XLS) Ber-styling -->
+            <!-- Import Excel Peserta -->
+            <button type="button" onclick="openSmartExcelImport({
+                title: 'Import Data Peserta (.xlsx / .csv)',
+                templateUrl: '{{ route('admin.participants.import.template') }}',
+                previewUrl: '{{ route('admin.participants.import.preview') }}',
+                commitUrl: '{{ route('admin.participants.import.commit') }}'
+            })" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-blue-50 text-blue-800 font-bold text-xs rounded-xl border border-blue-200/90 flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap">
+                <span>Import Excel</span>
+            </button>
+
+            <!-- Export Excel (.xlsx) -->
             <a href="{{ route('admin.export.excel', request()->query()) }}" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-800 font-bold text-xs rounded-xl border border-emerald-200/90 flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap">
                 <span data-i18n="btn_export_excel">Export Excel</span>
             </a>
@@ -136,7 +146,7 @@
         <form id="filter-search-form" action="{{ route('admin.dashboard') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             
             <!-- Input Cari -->
-            <div class="sm:col-span-4 relative">
+            <div class="sm:col-span-3 relative">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -153,7 +163,7 @@
             </div>
 
             <!-- Custom Dropdown: Status Presensi -->
-            <div class="sm:col-span-3 relative filter-dropdown-container">
+            <div class="sm:col-span-2 relative filter-dropdown-container">
                 <input type="hidden" name="status" id="filter-status-input" value="{{ request('status') }}">
                 <button 
                     type="button" 
@@ -254,6 +264,16 @@
                 </div>
             </div>
 
+            <!-- Filter Industri -->
+            <div class="sm:col-span-2 relative">
+                <select name="industry" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-3.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
+                    <option value="">Semua Industri</option>
+                    @foreach($industries ?? [] as $ind)
+                        <option value="{{ $ind }}" {{ request('industry') === $ind ? 'selected' : '' }}>{{ $ind }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <!-- Submit Button & Reset -->
             <div class="sm:col-span-1 flex items-center space-x-1.5">
                 <button 
@@ -262,7 +282,7 @@
                 >
                     <span data-i18n="btn_search">Cari</span>
                 </button>
-                @if(request('search') || request('status') || request('rsvp') || request('date'))
+                @if(request('search') || request('status') || request('rsvp') || request('date') || request('industry'))
                     <a href="{{ route('admin.dashboard') }}" class="btn-3d-white p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center justify-center shrink-0" title="Reset filter">
                         ✕
                     </a>
@@ -307,8 +327,9 @@
                             >
                         </th>
                         <th class="py-3.5 px-4 w-12 text-center text-slate-400" data-i18n="th_no">No</th>
-                        <th class="py-3.5 px-5" data-i18n="th_name">Nama Lengkap</th>
+                        <th class="py-3.5 px-5" data-i18n="th_name">Nama &amp; Email</th>
                         <th class="py-3.5 px-5" data-i18n="th_company_pos">Instansi & Jabatan</th>
+                        <th class="py-3.5 px-5">Industri</th>
                         <th class="py-3.5 px-5 whitespace-nowrap" data-i18n="th_whatsapp">WhatsApp</th>
                         <th class="py-3.5 px-5 whitespace-nowrap" data-i18n="th_attendance_rsvp">Presensi & RSVP</th>
                         <th class="py-3.5 px-5 text-center whitespace-nowrap w-28" data-i18n="th_action">Aksi</th>
@@ -342,6 +363,9 @@
                                     <span class="font-bold text-slate-900 block leading-tight text-xs hover:text-blue-600 transition-colors">
                                         {{ $item->name }}
                                     </span>
+                                    @if($item->email)
+                                        <span class="text-[11px] text-slate-500 block mt-0.5 truncate">{{ $item->email }}</span>
+                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -350,6 +374,14 @@
                         <td class="py-4 px-5">
                             <span class="font-bold text-slate-900 block text-xs">{{ $item->company }}</span>
                             <span class="text-[11px] text-slate-500 block mt-0.5">{{ $item->position ?: '-' }}</span>
+                        </td>
+
+                        <!-- Industri & Sub-Industri -->
+                        <td class="py-4 px-5">
+                            <span class="font-semibold text-slate-800 block text-xs">{{ $item->industry ?: '-' }}</span>
+                            @if($item->sub_industry)
+                                <span class="text-[11px] text-slate-500 block mt-0.5">{{ $item->sub_industry }}</span>
+                            @endif
                         </td>
 
                         <!-- WhatsApp -->
@@ -497,7 +529,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="py-16 text-center text-slate-400">
+                        <td colspan="8" class="py-16 text-center text-slate-400">
                             <div class="flex flex-col items-center justify-center space-y-2">
                                 <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
@@ -520,6 +552,7 @@
     </div>
 
 </div>
+@include('admin.partials.excel-import-modal')
 @endsection
 
 @push('scripts')

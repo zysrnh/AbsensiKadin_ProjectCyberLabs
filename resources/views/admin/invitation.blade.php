@@ -389,7 +389,7 @@
                     </div>
 
                     <!-- Tombol Aksi Tambah & Import Kontak -->
-                    <div class="flex items-center gap-2 flex-shrink-0">
+                    <div class="flex items-center gap-2 flex-wrap flex-shrink-0">
                         <button 
                             type="button" 
                             onclick="openAddGuestModal()" 
@@ -400,6 +400,29 @@
                             </svg>
                             <span>Tambah Tamu</span>
                         </button>
+
+                        <button 
+                            type="button" 
+                            onclick="openSmartExcelImport({
+                                title: 'Import Database Calon Tamu (.xlsx / .csv)',
+                                templateUrl: '{{ route('admin.invitation.guests.template') }}',
+                                previewUrl: '{{ route('admin.invitation.guests.import-preview') }}',
+                                commitUrl: '{{ route('admin.invitation.guests.import-commit') }}'
+                            })" 
+                            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>Import Excel</span>
+                        </button>
+
+                        <a 
+                            href="{{ route('admin.invitation.guests.export') }}" 
+                            class="px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 font-bold text-xs rounded-lg border border-emerald-200 hover:border-emerald-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
+                            <span>Export Excel</span>
+                        </a>
 
                         <button 
                             type="button" 
@@ -506,10 +529,16 @@
                                 </td>
                                 <td class="px-3.5 py-2.5">
                                     <span class="font-bold text-slate-900 block leading-tight">{{ $g->name }}</span>
-                                    <span class="text-[11px] text-slate-500">{{ $g->company ?: '-' }} @if(!empty($g->position) && $g->position !== '-') &bull; {{ $g->position }} @endif</span>
+                                    <span class="text-[11px] text-slate-500 block">{{ $g->company ?: '-' }} @if(!empty($g->position) && $g->position !== '-') &bull; {{ $g->position }} @endif</span>
+                                    @if(!empty($g->industry) || !empty($g->sub_industry))
+                                        <span class="text-[10px] text-slate-400 block">{{ $g->industry ?: '-' }}@if(!empty($g->sub_industry)) &bull; {{ $g->sub_industry }}@endif</span>
+                                    @endif
                                 </td>
                                 <td class="px-3.5 py-2.5 font-mono text-slate-800 text-[11px]">
-                                    {{ $g->phone }}
+                                    <span class="block">{{ $g->phone }}</span>
+                                    @if(!empty($g->email))
+                                        <span class="font-sans text-[10px] text-slate-500 block">{{ $g->email }}</span>
+                                    @endif
                                 </td>
                                 <td class="px-3.5 py-2.5 text-center whitespace-nowrap">
                                     @if($g->status === 'sent')
@@ -787,6 +816,44 @@
                 </div>
             </div>
 
+            <div>
+                <label for="newGuestEmail" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Email
+                </label>
+                <input 
+                    type="email" 
+                    id="newGuestEmail" 
+                    placeholder="Contoh: nama@perusahaan.com" 
+                    class="input-3d w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white font-medium"
+                >
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="newGuestIndustry" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Industri
+                    </label>
+                    <input 
+                        type="text" 
+                        id="newGuestIndustry" 
+                        placeholder="Contoh: Technology" 
+                        class="input-3d w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white font-medium"
+                    >
+                </div>
+
+                <div>
+                    <label for="newGuestSubIndustry" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Sub-Industri
+                    </label>
+                    <input 
+                        type="text" 
+                        id="newGuestSubIndustry" 
+                        placeholder="Contoh: Enterprise SaaS" 
+                        class="input-3d w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white font-medium"
+                    >
+                </div>
+            </div>
+
             <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <button type="button" onclick="closeAddGuestModal()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer">
                     Batal
@@ -896,6 +963,7 @@
         </div>
     </div>
 </div>
+@include('admin.partials.excel-import-modal')
 @endsection
 
 @push('scripts')
@@ -1521,8 +1589,11 @@
             body: JSON.stringify({
                 name: document.getElementById('newGuestName').value.trim(),
                 phone: document.getElementById('newGuestPhone').value.trim(),
+                email: document.getElementById('newGuestEmail').value.trim(),
                 company: document.getElementById('newGuestCompany').value.trim(),
                 position: document.getElementById('newGuestPosition').value.trim(),
+                industry: document.getElementById('newGuestIndustry').value.trim(),
+                sub_industry: document.getElementById('newGuestSubIndustry').value.trim(),
             })
         })
         .then(res => res.json())

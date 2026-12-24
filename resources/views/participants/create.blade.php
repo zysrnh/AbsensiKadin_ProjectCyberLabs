@@ -321,17 +321,52 @@
                 </div>
             </div>
 
-            <!-- 5. Email (Opsional) -->
+            <!-- 5. Industri & 6. Sub-Industri (Grid 2 Kolom) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 anim-tv-input-3">
+                <div>
+                    <label for="industry" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
+                        <span data-i18n="label_industry">Industri</span> <span class="text-neutral-400">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        name="industry" 
+                        id="industry" 
+                        value="{{ old('industry') }}" 
+                        {{ $isExpired ? 'disabled' : 'required' }}
+                        placeholder="Contoh: Teknologi, Keuangan, Energi"
+                        data-i18n-placeholder="placeholder_industry"
+                        class="input-glass w-full px-4 py-3 {{ $isExpired ? 'cursor-not-allowed opacity-50' : '' }} {{ $errors->has('industry') ? '!border-white/60' : '' }} rounded-xl text-xs sm:text-sm"
+                    >
+                </div>
+
+                <div>
+                    <label for="sub_industry" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
+                        <span data-i18n="label_sub_industry">Sub-Industri</span> <span class="text-neutral-400">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        name="sub_industry" 
+                        id="sub_industry" 
+                        value="{{ old('sub_industry') }}" 
+                        {{ $isExpired ? 'disabled' : 'required' }}
+                        placeholder="Contoh: SaaS, Perbankan, Manufaktur"
+                        data-i18n-placeholder="placeholder_sub_industry"
+                        class="input-glass w-full px-4 py-3 {{ $isExpired ? 'cursor-not-allowed opacity-50' : '' }} {{ $errors->has('sub_industry') ? '!border-white/60' : '' }} rounded-xl text-xs sm:text-sm"
+                    >
+                </div>
+            </div>
+
+            <!-- 7. Email (Wajib) -->
             <div class="anim-tv-input-4">
                 <label for="email" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-                    <span data-i18n="label_email">Alamat Email</span> <span class="text-neutral-400 font-normal">(Opsional)</span>
+                    <span data-i18n="label_email">Alamat Email</span> <span class="text-neutral-400">*</span>
                 </label>
                 <input 
                     type="email" 
                     name="email" 
                     id="email" 
                     value="{{ old('email') }}" 
-                    {{ $isExpired ? 'disabled' : '' }}
+                    {{ $isExpired ? 'disabled' : 'required' }}
                     placeholder="nama@perusahaan.com"
                     data-i18n-placeholder="placeholder_email"
                     class="input-glass w-full px-4 py-3 {{ $isExpired ? 'cursor-not-allowed opacity-50' : '' }} {{ $errors->has('email') ? '!border-white/60' : '' }} rounded-xl text-xs sm:text-sm"

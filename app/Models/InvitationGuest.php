@@ -12,8 +12,11 @@ class InvitationGuest extends Model
     protected $fillable = [
         'name',
         'phone',
+        'email',
         'company',
         'position',
+        'industry',
+        'sub_industry',
         'status',
         'sent_at',
     ];

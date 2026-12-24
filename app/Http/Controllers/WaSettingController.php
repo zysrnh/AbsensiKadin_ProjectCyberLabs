@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\InvitationGuest;
 use App\Models\Participant;
 use App\Models\Setting;
+use App\Services\ExcelExportService;
+use App\Services\ExcelImportService;
 use App\Services\TwilioService;
 use Illuminate\Http\Request;
 
@@ -303,15 +305,21 @@ class WaSettingController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:35',
+            'email' => 'nullable|email|max:255',
             'company' => 'nullable|string|max:255',
             'position' => 'nullable|string|max:255',
+            'industry' => 'nullable|string|max:255',
+            'sub_industry' => 'nullable|string|max:255',
         ]);
 
         $guest = InvitationGuest::create([
             'name' => $validated['name'],
             'phone' => $validated['phone'],
+            'email' => $validated['email'] ?? null,
             'company' => $validated['company'] ?: '-',
             'position' => $validated['position'] ?: '-',
+            'industry' => $validated['industry'] ?? null,
+            'sub_industry' => $validated['sub_industry'] ?? null,
             'status' => 'pending',
         ]);
 
@@ -320,6 +328,190 @@ class WaSettingController extends Controller
             'message' => 'Calon tamu berhasil ditambahkan.',
             'guest' => $guest,
         ]);
+    }
+
+    /**
+     * Download Template Excel (.xlsx) untuk Import Calon Tamu Undangan
+     */
+    public function downloadGuestsTemplate(ExcelExportService $exporter)
+    {
+        $headers = ['Nama Lengkap', 'No. HP / WhatsApp', 'Email', 'Perusahaan', 'Jabatan', 'Industri', 'Sub-Industri'];
+        $sampleRows = [
+            ['Budi Santoso', '081234567890', 'budi@nusantara.co.id', 'PT Nusantara Digital', 'Chief Executive Officer', 'Technology', 'Enterprise Software'],
+            ['Siti Rahmawati', '6281398765432', 'siti@mandala.id', 'Mandala Capital', 'Managing Director', 'Financial Services', 'Venture Capital'],
+        ];
+
+        return $exporter->streamXlsx('template_import_calon_tamu.xlsx', $headers, $sampleRows);
+    }
+
+    /**
+     * Export Data Calon Tamu Undangan ke Excel (.xlsx)
+     */
+    public function exportGuestsExcel(Request $request, ExcelExportService $exporter)
+    {
+        $query = InvitationGuest::query();
+
+        if ($request->filled('industry')) {
+            $query->where('industry', $request->input('industry'));
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $headers = ['No', 'Nama Lengkap', 'No. HP / WhatsApp', 'Email', 'Perusahaan', 'Jabatan', 'Industri', 'Sub-Industri', 'Status Undangan', 'Waktu Kirim'];
+
+        $rowsGenerator = (function () use ($query) {
+            $no = 1;
+            foreach ($query->latest()->cursor() as $guest) {
+                yield [
+                    $no++,
+                    $guest->name,
+                    $guest->phone,
+                    $guest->email ?? '-',
+                    $guest->company ?? '-',
+                    $guest->position ?? '-',
+                    $guest->industry ?? '-',
+                    $guest->sub_industry ?? '-',
+                    $guest->status === 'sent' ? 'Terkirim' : 'Pending',
+                    $guest->sent_at ? $guest->sent_at->format('d/m/Y H:i') : '-',
+                ];
+            }
+        })();
+
+        return $exporter->streamXlsx('database_calon_tamu_' . date('Y-m-d_His') . '.xlsx', $headers, $rowsGenerator);
+    }
+
+    /**
+     * Preview Upload File Excel/CSV Calon Tamu & Auto-Detect Kolom
+     */
+    public function previewGuestsImport(Request $request, ExcelImportService $importer)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,csv,ods,txt|max:20480',
+        ]);
+
+        try {
+            $temp = $importer->storeTempFile($request->file('file'));
+            $preview = $importer->parsePreview($temp['path'], $temp['extension']);
+
+            return response()->json([
+                'success' => true,
+                'temp_token' => $temp['token'],
+                'extension' => $temp['extension'],
+                'headers' => $preview['headers'],
+                'mapping' => $preview['mapping'],
+                'preview_rows' => $preview['preview_rows'],
+                'total_rows' => $preview['total_rows'],
+                'target_fields' => ExcelImportService::TARGET_FIELDS,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Eksekusi Import File Excel/CSV Calon Tamu ke Database (Batch Insert Ringan)
+     */
+    public function commitGuestsImport(Request $request, ExcelImportService $importer)
+    {
+        $validated = $request->validate([
+            'temp_token' => 'required|string',
+            'extension' => 'required|string',
+            'mapping' => 'required|array',
+        ]);
+
+        $filePath = null;
+        try {
+            $filePath = $importer->resolveTempFile($validated['temp_token'], $validated['extension']);
+
+            // Ambil key duplikat yang sudah ada di DB agar skip duplikat cepat O(1)
+            $existingPhones = [];
+            $existingEmails = [];
+            foreach (InvitationGuest::select('phone', 'email')->cursor() as $existing) {
+                $pKey = $importer->normalizePhoneKey($existing->phone);
+                if ($pKey !== '') {
+                    $existingPhones[$pKey] = true;
+                }
+                if (!empty($existing->email)) {
+                    $existingEmails[strtolower(trim($existing->email))] = true;
+                }
+            }
+
+            $batch = [];
+            $imported = 0;
+            $skipped = 0;
+            $now = now();
+
+            foreach ($importer->streamMappedRows($filePath, $validated['extension'], $validated['mapping']) as $row) {
+                $phone = trim($row['phone']);
+                $email = trim($row['email']);
+                $name = trim($row['name']);
+
+                // Minimal harus punya nomor HP atau email
+                if ($phone === '' && $email === '') {
+                    $skipped++;
+                    continue;
+                }
+
+                $pKey = $importer->normalizePhoneKey($phone);
+                $eKey = strtolower($email);
+
+                if (($pKey !== '' && isset($existingPhones[$pKey])) || ($eKey !== '' && isset($existingEmails[$eKey]))) {
+                    $skipped++;
+                    continue;
+                }
+
+                if ($pKey !== '') {
+                    $existingPhones[$pKey] = true;
+                }
+                if ($eKey !== '') {
+                    $existingEmails[$eKey] = true;
+                }
+
+                $batch[] = [
+                    'name' => $name !== '' ? $name : 'Bapak/Ibu Pimpinan',
+                    'phone' => $phone !== '' ? $phone : '-',
+                    'email' => $email !== '' ? $email : null,
+                    'company' => trim($row['company']) !== '' ? trim($row['company']) : '-',
+                    'position' => trim($row['position']) !== '' ? trim($row['position']) : '-',
+                    'industry' => trim($row['industry']) !== '' ? trim($row['industry']) : null,
+                    'sub_industry' => trim($row['sub_industry']) !== '' ? trim($row['sub_industry']) : null,
+                    'status' => 'pending',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+
+                $imported++;
+
+                if (count($batch) >= 500) {
+                    InvitationGuest::insert($batch);
+                    $batch = [];
+                }
+            }
+
+            if (!empty($batch)) {
+                InvitationGuest::insert($batch);
+            }
+
+            return response()->json([
+                'success' => true,
+                'imported_count' => $imported,
+                'skipped_count' => $skipped,
+                'message' => "Berhasil mengimport {$imported} calon tamu" . ($skipped > 0 ? " ({$skipped} baris dilewati karena kosong/duplikat)." : '.'),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        } finally {
+            if ($filePath) {
+                $importer->deleteTempFile($filePath);
+            }
+        }
     }
 
     /**

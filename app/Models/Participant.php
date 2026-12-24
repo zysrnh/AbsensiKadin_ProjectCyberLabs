@@ -13,6 +13,8 @@ class Participant extends Model
         'name',
         'company',
         'position',
+        'industry',
+        'sub_industry',
         'phone',
         'email',
         'qr_token',

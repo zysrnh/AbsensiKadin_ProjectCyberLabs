@@ -95,13 +95,20 @@ class ParticipantController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:25',
+            'email' => 'required|email|max:255',
             'position' => 'required|string|max:255',
             'company' => 'required|string|max:255',
+            'industry' => 'required|string|max:255',
+            'sub_industry' => 'required|string|max:255',
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'phone.required' => 'Nomor telepon / WhatsApp wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
             'position.required' => 'Jabatan wajib diisi.',
             'company.required' => 'Company wajib diisi.',
+            'industry.required' => 'Industri wajib diisi.',
+            'sub_industry.required' => 'Sub-Industri wajib diisi.',
         ]);
 
         // Generate Token QR unik: KD26-XXXXXXXX
@@ -112,9 +119,11 @@ class ParticipantController extends Controller
         $participant = Participant::create([
             'name' => $validated['name'],
             'phone' => $validated['phone'],
+            'email' => $validated['email'],
             'position' => $validated['position'],
             'company' => $validated['company'],
-            'email' => null,
+            'industry' => $validated['industry'],
+            'sub_industry' => $validated['sub_industry'],
             'notes' => null,
             'qr_token' => $token,
             'status' => 'registered',
