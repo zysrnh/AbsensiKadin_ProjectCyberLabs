@@ -687,6 +687,10 @@
                 imp_dropzone_desc: "Maksimal 20 MB. Jika file Anda masih berformat .xls lama, silakan Save As ke .xlsx terlebih dahulu.",
                 imp_change_file: "Ganti File",
                 imp_btn_process: "Proses Import",
+                imp_example_title: "Contoh Format Isi Excel",
+                imp_example_note: "Urutan kolom bebas (otomatis terdeteksi)",
+                btn_export_filtered: "Export Sesuai Filter",
+                btn_export_attended_only: "Export Yang Hadir Saja",
 
                 // Event Settings, Invitation, Tickets, Reminder, Scan, WA Settings
                 ev_title: "Pengaturan Informasi Acara",
@@ -846,6 +850,10 @@
                 imp_dropzone_desc: "Max 20 MB. If your file is still in legacy .xls format, please Save As .xlsx first.",
                 imp_change_file: "Change File",
                 imp_btn_process: "Process Import",
+                imp_example_title: "Example Excel Format",
+                imp_example_note: "Flexible column order (auto-detected)",
+                btn_export_filtered: "Export Current Filter",
+                btn_export_attended_only: "Export Attended Only",
 
                 // Event Settings, Invitation, Tickets, Reminder, Scan, WA Settings
                 ev_title: "Event Information Settings",

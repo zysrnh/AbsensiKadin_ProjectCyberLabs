@@ -34,6 +34,49 @@
                 </label>
 
                 <div id="smartImportErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 font-medium"></div>
+
+                <!-- Contoh Format Tabel Excel di Dalam Modal -->
+                <div class="border border-slate-200 rounded-lg overflow-hidden">
+                    <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider" data-i18n="imp_example_title">Contoh Format Isi Excel</span>
+                        <span class="text-[11px] text-slate-500" data-i18n="imp_example_note">Urutan kolom bebas (otomatis terdeteksi)</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead>
+                                <tr class="bg-slate-900 text-white">
+                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Nama Lengkap</th>
+                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">No. HP / WhatsApp</th>
+                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Email</th>
+                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Perusahaan</th>
+                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Jabatan</th>
+                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Industri</th>
+                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Sub-Industri</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
+                                <tr>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Andi Wijaya</td>
+                                    <td class="px-2.5 py-1.5 font-mono whitespace-nowrap">081234567891</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">andi@teknologi.id</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">PT Teknologi Maju</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">VP Engineering</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Technology</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Cloud Infrastructure</td>
+                                </tr>
+                                <tr class="bg-slate-50/50">
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Dewi Lestari</td>
+                                    <td class="px-2.5 py-1.5 font-mono whitespace-nowrap">6281299887766</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">dewi@energi.co.id</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Energi Nusantara Tbk</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Director of Strategy</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Energy</td>
+                                    <td class="px-2.5 py-1.5 whitespace-nowrap">Renewable Energy</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             <!-- Step 2: Preview & Column Mapping -->

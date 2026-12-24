@@ -29,10 +29,21 @@
                 <span data-i18n="btn_import_excel">Import Excel</span>
             </button>
 
-            <!-- Export Excel (.xlsx) -->
-            <a href="{{ route('admin.export.excel', request()->query()) }}" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-800 font-bold text-xs rounded-xl border border-emerald-200/90 flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap">
-                <span data-i18n="btn_export_excel">Export Excel</span>
-            </a>
+            <!-- Export Excel (.xlsx) dengan opsi cepat Yang Hadir Saja -->
+            <div class="relative shrink-0" id="exportExcelDropdownWrap">
+                <button type="button" onclick="toggleExportExcelMenu(event)" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-800 font-bold text-xs rounded-xl border border-emerald-200/90 flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap">
+                    <span data-i18n="btn_export_excel">Export Excel</span>
+                    <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="exportExcelMenu" class="hidden absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-1.5 space-y-0.5 text-xs">
+                    <a href="{{ route('admin.export.excel', request()->query()) }}" class="block px-3 py-2 rounded-lg hover:bg-emerald-50 text-slate-800 font-semibold transition-colors" data-i18n="btn_export_filtered">
+                        Export Sesuai Filter
+                    </a>
+                    <a href="{{ route('admin.export.excel', array_merge(request()->query(), ['status' => 'attended'])) }}" class="block px-3 py-2 rounded-lg hover:bg-emerald-50 text-emerald-800 font-bold transition-colors" data-i18n="btn_export_attended_only">
+                        Export Yang Hadir Saja
+                    </a>
+                </div>
+            </div>
 
             <!-- Buka Scanner QR -->
             <a href="{{ route('admin.scan') }}" class="btn-3d-dark px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 border border-slate-900 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap">
@@ -264,15 +275,15 @@
                 </div>
             </div>
 
-            <!-- Filter Industri & Seleksi -->
-            <div class="sm:col-span-2 grid grid-cols-2 gap-1.5">
-                <select name="industry" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-2.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
+            <!-- Filter Industri & Seleksi (cukup lebar agar label tidak terpotong) -->
+            <div class="sm:col-span-12 lg:col-span-4 grid grid-cols-2 gap-2">
+                <select name="industry" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full min-w-[130px] px-3 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
                     <option value="" data-i18n="filter_industry_all">Semua Industri</option>
                     @foreach($industries ?? [] as $ind)
                         <option value="{{ $ind }}" {{ request('industry') === $ind ? 'selected' : '' }}>{{ $ind }}</option>
                     @endforeach
                 </select>
-                <select name="approval_status" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-2.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
+                <select name="approval_status" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full min-w-[130px] px-3 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
                     <option value="" data-i18n="filter_approval_all">Semua Seleksi</option>
                     <option value="pending" {{ request('approval_status') === 'pending' ? 'selected' : '' }}>Pending ({{ $stats['pending_approval'] ?? 0 }})</option>
                     <option value="approved" {{ request('approval_status') === 'approved' ? 'selected' : '' }}>Approved ({{ $stats['approved'] ?? 0 }})</option>
@@ -281,7 +292,7 @@
             </div>
 
             <!-- Submit Button & Reset -->
-            <div class="sm:col-span-1 flex items-center space-x-1.5">
+            <div class="sm:col-span-12 lg:col-span-2 flex items-center space-x-1.5">
                 <button 
                     type="submit" 
                     class="btn-3d-dark w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all cursor-pointer text-center border border-slate-900 shadow-2xs"
@@ -606,6 +617,19 @@
 @include('admin.partials.excel-import-modal')
 
 <script>
+    window.toggleExportExcelMenu = function(e) {
+        e.stopPropagation();
+        const menu = document.getElementById('exportExcelMenu');
+        if (menu) menu.classList.toggle('hidden');
+    };
+    document.addEventListener('click', function(e) {
+        const wrap = document.getElementById('exportExcelDropdownWrap');
+        const menu = document.getElementById('exportExcelMenu');
+        if (wrap && menu && !wrap.contains(e.target)) {
+            menu.classList.add('hidden');
+        }
+    });
+
     window.handleApprovalAction = function(url, name, type) {
         if (type === 'reject') {
             Swal.fire({
