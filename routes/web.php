@@ -79,6 +79,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/send-tickets', [WaSettingController::class, 'ticketPage'])->name('admin.tickets');
     Route::post('/send-tickets/send-single', [WaSettingController::class, 'sendSingleTicket'])->name('admin.tickets.send-single');
     Route::post('/send-tickets/send-bulk', [WaSettingController::class, 'sendBulkTicket'])->name('admin.tickets.send-bulk');
+    Route::post('/send-tickets/send-bulk-email', [WaSettingController::class, 'sendBulkTicketEmail'])->name('admin.tickets.send-bulk-email');
 
     // Kirim & Kelola Pengingat (Reminder H-1 / Hari-H dengan RSVP Yes/No)
     Route::get('/reminder', [WaSettingController::class, 'reminderPage'])->name('admin.reminder');
@@ -86,6 +87,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/reminder/upload-attachment', [WaSettingController::class, 'uploadReminderAttachment'])->name('admin.reminder.upload-attachment');
     Route::post('/reminder/send-single', [WaSettingController::class, 'sendSingleReminder'])->name('admin.reminder.send-single');
     Route::post('/reminder/send-bulk', [WaSettingController::class, 'sendBulkReminder'])->name('admin.reminder.send-bulk');
+    Route::post('/reminder/send-bulk-email', [WaSettingController::class, 'sendBulkReminderEmail'])->name('admin.reminder.send-bulk-email');
 
     // Upload Flyer WhatsApp AJAX & Saved Message Templates
     Route::post('/wa/upload-flyer', [WaSettingController::class, 'uploadFlyer'])->name('admin.wa.upload-flyer');

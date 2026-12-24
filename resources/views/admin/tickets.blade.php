@@ -364,19 +364,35 @@
                         </span>
                     </div>
 
-                    <!-- Tombol Blast Twilio Massal -->
-                    <button 
-                        type="button" 
-                        id="btnBulkTicketTwilio" 
-                        onclick="sendBulkTicketTwilio()" 
-                        disabled
-                        class="w-full sm:w-auto btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl border border-blue-600 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                    >
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                        <span>Blast Tiket ke (<span id="bulkTicketNum">0</span>) Peserta</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <!-- Tombol Kirim Email Massal -->
+                        <button 
+                            type="button" 
+                            id="btnBulkTicketEmail" 
+                            onclick="sendBulkTicketEmail()" 
+                            disabled
+                            class="w-full sm:w-auto btn-3d-dark px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl border border-slate-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span>Kirim Email (<span id="bulkTicketEmailNum">0</span>)</span>
+                        </button>
+
+                        <!-- Tombol Kirim WhatsApp Massal -->
+                        <button 
+                            type="button" 
+                            id="btnBulkTicketTwilio" 
+                            onclick="sendBulkTicketTwilio()" 
+                            disabled
+                            class="w-full sm:w-auto btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl border border-blue-600 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            <span>Kirim WhatsApp (<span id="bulkTicketNum">0</span>)</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Tabel Daftar Peserta -->
@@ -1022,9 +1038,13 @@
         
         document.getElementById('selectedTicketBadge').textContent = `${count} peserta dipilih`;
         document.getElementById('bulkTicketNum').textContent = count;
+        const emailCountEl = document.getElementById('bulkTicketEmailNum');
+        if (emailCountEl) emailCountEl.textContent = count;
         
         const btnBulk = document.getElementById('btnBulkTicketTwilio');
         btnBulk.disabled = (count === 0);
+        const btnEmail = document.getElementById('btnBulkTicketEmail');
+        if (btnEmail) btnEmail.disabled = (count === 0);
 
         const selectAll = document.getElementById('selectAllParticipantCheckbox');
         if (selectAll) {
@@ -1089,6 +1109,50 @@
     }
 
     // Blast Tiket Twilio Massal
+    function sendBulkTicketEmail() {
+        const selected = document.querySelectorAll('.ticket-checkbox:checked');
+        const ids = Array.from(selected).map(cb => cb.value);
+        if (!ids.length) return;
+
+        const attachFlyer = document.getElementById('attachTicketFlyerToggle')?.checked || false;
+
+        Swal.fire({
+            title: `Kirim Tiket QR via Email ke ${ids.length} Peserta?`,
+            text: 'Peserta tanpa alamat email valid akan dilewati otomatis.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Kirim Email',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#0f172a'
+        }).then(result => {
+            if (!result.isConfirmed) return;
+            Swal.fire({ title: 'Mengirim Email Tiket QR...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            fetch("{{ route('admin.tickets.send-bulk-email') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    ids: ids,
+                    custom_message: textArea.value.trim(),
+                    attach_flyer: attachFlyer ? 1 : 0
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({ icon: 'success', title: 'Selesai', text: data.message, confirmButtonColor: '#0f172a' });
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: data.message || 'Gagal mengirim email.' });
+                }
+            })
+            .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Gagal menghubungi server.' }));
+        });
+    }
+
     function sendBulkTicketTwilio() {
         const selected = document.querySelectorAll('.ticket-checkbox:checked');
         const ids = Array.from(selected).map(cb => cb.value);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\EventMessageMail;
 use App\Mail\InvitationMail;
 use App\Models\Event;
 use App\Models\InvitationGuest;
@@ -1373,6 +1374,108 @@ class WaSettingController extends Controller
             'sent_count' => $sentCount,
             'fail_count' => $failCount,
             'message' => "Blast reminder selesai: {$sentCount} pesan berhasil dikirim via Twilio." . ($failCount > 0 ? " ({$failCount} gagal)." : ""),
+        ]);
+    }
+
+    /**
+     * Kirim Tiket QR massal via Email ke peserta terpilih
+     */
+    public function sendBulkTicketEmail(Request $request)
+    {
+        return $this->sendBulkParticipantEmail($request, 'ticket');
+    }
+
+    /**
+     * Kirim Reminder massal via Email ke peserta terpilih
+     */
+    public function sendBulkReminderEmail(Request $request)
+    {
+        return $this->sendBulkParticipantEmail($request, 'reminder');
+    }
+
+    /**
+     * Shared helper kirim email massal untuk QR Ticket & Reminder
+     */
+    private function sendBulkParticipantEmail(Request $request, string $type)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'custom_message' => 'nullable|string',
+            'attach_flyer' => 'nullable',
+        ]);
+
+        $participants = Participant::with('event')->whereIn('id', $request->ids)->get();
+        if ($participants->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'Tidak ada peserta yang dipilih.'], 400);
+        }
+
+        $activeEvent = Event::currentAdminEvent() ?? Event::defaultPublicEvent();
+        $flyerPath = $this->resolveActiveEventFlyer();
+        $attachFlyer = $request->boolean('attach_flyer') || $request->attach_flyer === '1' || $request->attach_flyer === 1 || $request->attach_flyer === 'true';
+
+        $template = $request->filled('custom_message')
+            ? $request->custom_message
+            : ($this->getSavedMessageTemplates($type)[0]['content'] ?? '');
+
+        $sentCount = 0;
+        $skippedNoEmail = 0;
+        $failCount = 0;
+
+        foreach ($participants as $participant) {
+            $email = trim((string) ($participant->email ?? ''));
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $skippedNoEmail++;
+                continue;
+            }
+
+            $ev = $participant->event ?? $activeEvent;
+            $eventFlyerUrl = !empty($ev?->flyer) ? asset($ev->flyer) : ($flyerPath ? asset($flyerPath) : route('home'));
+
+            $body = str_replace([
+                '{nama}', '{instansi}', '{jabatan}', '{kode_tiket}', '{link_tiket}',
+                '{nama_acara}', '{tanggal}', '{waktu}', '{venue}', '{dresscode}',
+                '{link_flyer}', '{link_konfirmasi_hadir}', '{link_konfirmasi_batal}',
+            ], [
+                $participant->name,
+                $participant->company ?? '-',
+                $participant->position ?? '-',
+                $participant->qr_token,
+                route('participants.card', $participant->qr_token),
+                $ev?->title ?? 'Wonderful Event',
+                $ev?->date ?? '-',
+                $ev?->time ?? '-',
+                $ev?->venue_name ?? '-',
+                $ev?->dresscode ?? '-',
+                $eventFlyerUrl,
+                route('participants.rsvp', ['token' => $participant->qr_token, 'status' => 'yes']),
+                route('participants.rsvp', ['token' => $participant->qr_token, 'status' => 'no']),
+            ], $template);
+
+            $body = str_replace('*', '', $body);
+
+            try {
+                Mail::to($email)->send(new EventMessageMail(
+                    participant: $participant,
+                    renderedBody: $body,
+                    messageType: $type,
+                    event: $ev,
+                    flyerPath: $attachFlyer ? ($ev?->flyer ?: $flyerPath) : null,
+                ));
+                $sentCount++;
+            } catch (\Throwable $e) {
+                Log::warning("Gagal kirim email {$type} ke {$email}: " . $e->getMessage());
+                $failCount++;
+            }
+        }
+
+        return response()->json([
+            'success' => $sentCount > 0,
+            'sent_count' => $sentCount,
+            'skipped_no_email' => $skippedNoEmail,
+            'fail_count' => $failCount,
+            'message' => "Pengiriman email selesai: {$sentCount} berhasil dikirim"
+                . ($skippedNoEmail > 0 ? ", {$skippedNoEmail} dilewati (tidak ada email)" : '')
+                . ($failCount > 0 ? ", {$failCount} gagal." : '.'),
         ]);
     }
 

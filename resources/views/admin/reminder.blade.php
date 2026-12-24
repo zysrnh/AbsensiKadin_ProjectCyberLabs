@@ -548,18 +548,33 @@
                 <span id="selectedCountBadge" class="text-xs font-semibold text-slate-700">0 tamu dipilih</span>
             </div>
 
-            <button 
-                type="button" 
-                id="btnBulkTwilio" 
-                onclick="sendBulkTwilio()" 
-                disabled
-                class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all disabled:opacity-40 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                <span>Kirim WhatsApp ke (<span id="bulkCountNum">0</span>) Peserta</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button 
+                    type="button" 
+                    id="btnBulkEmail" 
+                    onclick="sendBulkReminderEmail()" 
+                    disabled
+                    class="btn-3d-dark px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl border border-slate-900 transition-all disabled:opacity-40 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <span>Kirim Email ke (<span id="bulkEmailCountNum">0</span>) Peserta</span>
+                </button>
+
+                <button 
+                    type="button" 
+                    id="btnBulkTwilio" 
+                    onclick="sendBulkTwilio()" 
+                    disabled
+                    class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all disabled:opacity-40 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span>Kirim WhatsApp ke (<span id="bulkCountNum">0</span>) Peserta</span>
+                </button>
+            </div>
         </div>
 
         <!-- Tabel Peserta -->
@@ -1183,9 +1198,13 @@
         
         document.getElementById('selectedCountBadge').textContent = `${count} tamu dipilih`;
         document.getElementById('bulkCountNum').textContent = count;
+        const emailCountEl = document.getElementById('bulkEmailCountNum');
+        if (emailCountEl) emailCountEl.textContent = count;
         
         const btnBulk = document.getElementById('btnBulkTwilio');
         btnBulk.disabled = (count === 0);
+        const btnEmail = document.getElementById('btnBulkEmail');
+        if (btnEmail) btnEmail.disabled = (count === 0);
 
         const selectAll = document.getElementById('selectAllCheckbox');
         if (selectAll) {
@@ -1329,6 +1348,49 @@
     }
 
     document.addEventListener('DOMContentLoaded', initPage);
+
+    window.sendBulkReminderEmail = function() {
+        const ids = Array.from(document.querySelectorAll('.guest-checkbox:checked')).map(cb => cb.value);
+        if (!ids.length) return;
+
+        const attachFlyer = document.getElementById('attachReminderFlyerToggle')?.checked || false;
+
+        Swal.fire({
+            title: `Kirim Reminder via Email ke ${ids.length} Peserta?`,
+            text: 'Peserta tanpa alamat email valid akan dilewati otomatis.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Kirim Email',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#0f172a'
+        }).then(result => {
+            if (!result.isConfirmed) return;
+            Swal.fire({ title: 'Mengirim Email Reminder...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            fetch("{{ route('admin.reminder.send-bulk-email') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    ids: ids,
+                    custom_message: textArea.value.trim(),
+                    attach_flyer: attachFlyer ? 1 : 0
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({ icon: 'success', title: 'Selesai', text: data.message, confirmButtonColor: '#0f172a' });
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: data.message || 'Gagal mengirim email.' });
+                }
+            })
+            .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Gagal menghubungi server.' }));
+        });
+    };
 
     window.onReminderButtonTemplateChange = function(select) {
         contentSidInput.value = select.value;
