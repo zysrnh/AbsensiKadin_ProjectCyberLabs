@@ -62,6 +62,7 @@ class UserSeeder extends Seeder
                 [
                     'name' => $acc['name'],
                     'password' => Hash::make($acc['password']),
+                    'role' => 'super_admin',
                 ]
             );
         }
