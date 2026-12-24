@@ -90,6 +90,19 @@ class WaSettingController extends Controller
     }
 
     /**
+     * Ambil path flyer milik Event yang sedang aktif (tanpa bocor ke event lain)
+     */
+    private function resolveActiveEventFlyer(): string
+    {
+        $activeEvent = Event::currentAdminEvent();
+        if ($activeEvent) {
+            return (string) ($activeEvent->flyer ?? '');
+        }
+
+        return (string) Setting::get('event_flyer', '');
+    }
+
+    /**
      * Upload Flyer / Gambar Media WhatsApp via AJAX
      */
     public function uploadFlyer(Request $request)
@@ -107,9 +120,14 @@ class WaSettingController extends Controller
             }
             $file->move($destPath, $filename);
             $relative = 'uploads/flyers/' . $filename;
-            
-            // Simpan sebagai flyer acara aktif
-            Setting::set('event_flyer', $relative);
+
+            // Simpan ke event aktif jika ada, atau ke settings global jika mode Semua Event
+            $activeEvent = Event::currentAdminEvent();
+            if ($activeEvent) {
+                $activeEvent->update(['flyer' => $relative]);
+            } else {
+                Setting::set('event_flyer', $relative);
+            }
 
             return response()->json([
                 'success' => true,
@@ -148,7 +166,7 @@ class WaSettingController extends Controller
         if ($request->filled('media_url')) {
             $mediaUrl = $request->media_url;
         } elseif ($attachFlyer) {
-            $flyer = Setting::get('event_flyer', '');
+            $flyer = $this->resolveActiveEventFlyer();
             $mediaUrl = !empty($flyer) ? asset($flyer) : null;
         }
 
@@ -402,7 +420,7 @@ class WaSettingController extends Controller
             'deadline_text' => $deadlineText,
         ];
 
-        $eventFlyer = Setting::get('event_flyer', '');
+        $eventFlyer = $this->resolveActiveEventFlyer();
         $eventFlyerUrl = !empty($eventFlyer) ? asset($eventFlyer) : '';
 
         $activeEvent = Event::currentAdminEvent();
@@ -416,7 +434,7 @@ class WaSettingController extends Controller
             'dresscode' => $fallbackEvent?->dresscode ?? Setting::get('event_dresscode', 'By invitation only'),
             'link_form' => $fallbackEvent ? route('events.show', $fallbackEvent->slug) : route('participants.invitation'),
             'batas_waktu' => $deadlineEnabled ? $deadlineText : 'Sesuai kuota tersedia',
-            'link_flyer' => ($fallbackEvent && !empty($fallbackEvent->flyer)) ? asset($fallbackEvent->flyer) : ($eventFlyerUrl ?: route('home')),
+            'link_flyer' => $eventFlyerUrl ?: ($fallbackEvent ? route('events.show', $fallbackEvent->slug) : route('home')),
         ];
 
         $participants = Participant::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
@@ -813,7 +831,7 @@ class WaSettingController extends Controller
         $eventDresscode = $activeEvent?->dresscode ?? Setting::get('event_dresscode', 'By invitation only. Kindly confirm your attendance with the GWI team');
         $linkForm = $activeEvent ? route('events.show', $activeEvent->slug) : route('home');
 
-        $flyerPath = $activeEvent?->flyer ?: Setting::get('event_flyer', '');
+        $flyerPath = $this->resolveActiveEventFlyer();
         $flyerUrl = !empty($flyerPath) ? asset($flyerPath) : $linkForm;
 
         $deadlineEnabled = Setting::get('registration_deadline_enabled', '0') === '1';
@@ -914,7 +932,7 @@ class WaSettingController extends Controller
         $eventDresscode = $activeEvent?->dresscode ?? Setting::get('event_dresscode', '-');
         $linkForm = $activeEvent ? route('events.show', $activeEvent->slug) : route('home');
 
-        $flyerPath = $activeEvent?->flyer ?: Setting::get('event_flyer', '');
+        $flyerPath = $this->resolveActiveEventFlyer();
         $flyerUrl = !empty($flyerPath) ? asset($flyerPath) : $linkForm;
         $deadlineEnabled = Setting::get('registration_deadline_enabled', '0') === '1';
         $batasWaktu = $deadlineEnabled ? Setting::get('registration_deadline_text', '-') : 'Sesuai kuota tersedia';
@@ -1025,7 +1043,7 @@ class WaSettingController extends Controller
             'qr_token' => 'CL26-EXMPL01',
         ]);
 
-        $eventFlyer = Setting::get('event_flyer', '');
+        $eventFlyer = $this->resolveActiveEventFlyer();
         $eventFlyerUrl = !empty($eventFlyer) ? asset($eventFlyer) : '';
 
         return view('admin.tickets', compact('template', 'savedTemplates', 'participants', 'sample', 'eventFlyer', 'eventFlyerUrl'));
@@ -1058,7 +1076,7 @@ class WaSettingController extends Controller
 
         $mediaUrlOverride = null;
         if ($request->input('media_type') === 'flyer' || $request->boolean('attach_flyer')) {
-            $flyer = Setting::get('event_flyer', '');
+            $flyer = $this->resolveActiveEventFlyer();
             $mediaUrlOverride = $request->filled('media_url') ? $request->media_url : (!empty($flyer) ? asset($flyer) : null);
         } elseif ($request->input('media_type') === 'none') {
             $mediaUrlOverride = 'none';
@@ -1100,7 +1118,7 @@ class WaSettingController extends Controller
 
         $mediaUrlOverride = null;
         if ($request->input('media_type') === 'flyer' || $request->boolean('attach_flyer')) {
-            $flyer = Setting::get('event_flyer', '');
+            $flyer = $this->resolveActiveEventFlyer();
             $mediaUrlOverride = $request->filled('media_url') ? $request->media_url : (!empty($flyer) ? asset($flyer) : null);
         } elseif ($request->input('media_type') === 'none') {
             $mediaUrlOverride = 'none';
@@ -1175,16 +1193,16 @@ class WaSettingController extends Controller
             ->latest()
             ->get();
 
-        $eventFlyer = Setting::get('event_flyer', '');
+        $eventFlyer = $this->resolveActiveEventFlyer();
         $eventFlyerUrl = !empty($eventFlyer) ? asset($eventFlyer) : '';
 
         $eventSettings = [
-            'nama_acara' => Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
-            'tanggal' => Setting::get('event_date', '27 Oktober 2026'),
-            'waktu' => Setting::get('event_time', '15.30 - 19.00 WIB'),
-            'venue' => Setting::get('event_venue_name', 'SCBD Area'),
-            'dresscode' => Setting::get('event_dresscode', 'By invitation only. Kindly confirm your attendance with the GWI team'),
-            'link_flyer' => $eventFlyerUrl ?: route('home'),
+            'nama_acara' => $activeEvent?->title ?? Setting::get('event_title', 'The Executive Roundtable'),
+            'tanggal' => $activeEvent?->date ?? Setting::get('event_date', '27 Oktober 2026'),
+            'waktu' => $activeEvent?->time ?? Setting::get('event_time', '15.30 - 19.00 WIB'),
+            'venue' => $activeEvent?->venue_name ?? Setting::get('event_venue_name', 'SCBD Area'),
+            'dresscode' => $activeEvent?->dresscode ?? Setting::get('event_dresscode', 'By invitation only'),
+            'link_flyer' => $eventFlyerUrl ?: ($activeEvent ? route('events.show', $activeEvent->slug) : route('home')),
         ];
 
         $sample = $participants->first() ?? new Participant([
@@ -1285,7 +1303,7 @@ class WaSettingController extends Controller
         if ($request->filled('media_url')) {
             $mediaUrl = $request->media_url;
         } elseif ($attachFlyer) {
-            $flyer = Setting::get('event_flyer', '');
+            $flyer = $this->resolveActiveEventFlyer();
             $mediaUrl = !empty($flyer) ? asset($flyer) : null;
         }
 
@@ -1328,7 +1346,7 @@ class WaSettingController extends Controller
         if ($request->filled('media_url')) {
             $mediaUrl = $request->media_url;
         } elseif ($attachFlyer) {
-            $flyer = Setting::get('event_flyer', '');
+            $flyer = $this->resolveActiveEventFlyer();
             $mediaUrl = !empty($flyer) ? asset($flyer) : null;
         }
 
