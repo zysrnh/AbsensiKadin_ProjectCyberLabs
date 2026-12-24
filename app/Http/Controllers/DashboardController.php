@@ -61,6 +61,10 @@ class DashboardController extends Controller
         }
 
         // Filter Status RSVP
+        if ($request->input('date') === 'today') {
+            $query->whereDate('created_at', today());
+        }
+
         if ($request->filled('rsvp')) {
             if ($request->rsvp === 'pending') {
                 $query->where(function ($q) {
@@ -368,7 +372,11 @@ class DashboardController extends Controller
                 $query->where('industry', $request->industry);
             }
 
-            if ($request->filled('rsvp')) {
+            if ($request->input('date') === 'today') {
+            $query->whereDate('created_at', today());
+        }
+
+        if ($request->filled('rsvp')) {
                 if ($request->rsvp === 'pending') {
                     $query->where(function ($q) {
                         $q->whereNull('rsvp_status')->orWhere('rsvp_status', 'pending');
@@ -473,6 +481,10 @@ class DashboardController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
+        }
+
+        if ($request->input('date') === 'today') {
+            $query->whereDate('created_at', today());
         }
 
         if ($request->filled('rsvp')) {
@@ -580,6 +592,10 @@ class DashboardController extends Controller
             $query->where('industry', $request->input('industry'));
         }
 
+        if ($request->input('date') === 'today') {
+            $query->whereDate('created_at', today());
+        }
+
         if ($request->filled('rsvp')) {
             if ($request->rsvp === 'pending') {
                 $query->where(function ($q) {
@@ -642,7 +658,25 @@ class DashboardController extends Controller
             }
         })();
 
-        return $exporter->streamXlsx($fileName, $headers, $rowsGenerator);
+        $columnWidths = [
+            1 => 8,   // No
+            2 => 28,  // Event
+            3 => 18,  // Kode Tiket QR
+            4 => 28,  // Nama Lengkap
+            5 => 30,  // Email
+            6 => 20,  // Nomor WhatsApp
+            7 => 30,  // Perusahaan / Instansi
+            8 => 24,  // Jabatan
+            9 => 20,  // Industri
+            10 => 24, // Sub-Industri
+            11 => 16, // Status Seleksi
+            12 => 18, // Status Kehadiran
+            13 => 22, // Waktu Check-In
+            14 => 22, // Status RSVP
+            15 => 22, // Tanggal Daftar
+        ];
+
+        return $exporter->streamXlsx($fileName, $headers, $rowsGenerator, $columnWidths);
     }
 
     /**
@@ -656,7 +690,17 @@ class DashboardController extends Controller
             ['Dewi Lestari', '6281299887766', 'dewi@energi.co.id', 'Energi Nusantara Tbk', 'Director of Strategy', 'Energy', 'Renewable Energy'],
         ];
 
-        return $exporter->streamXlsx('template_import_peserta.xlsx', $headers, $sampleRows);
+        $columnWidths = [
+            1 => 26, // Nama Lengkap
+            2 => 22, // No. HP / WhatsApp
+            3 => 28, // Email
+            4 => 28, // Perusahaan
+            5 => 24, // Jabatan
+            6 => 20, // Industri
+            7 => 26, // Sub-Industri
+        ];
+
+        return $exporter->streamXlsx('template_import_peserta.xlsx', $headers, $sampleRows, $columnWidths);
     }
 
     /**
