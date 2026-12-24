@@ -65,6 +65,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/invitation', [WaSettingController::class, 'invitationPage'])->name('admin.invitation');
     Route::post('/invitation/send', [WaSettingController::class, 'sendInvitation'])->name('admin.invitation.send');
     Route::post('/invitation/send-bulk', [WaSettingController::class, 'sendBulkInvitation'])->name('admin.invitation.send-bulk');
+    Route::post('/invitation/send-bulk-email', [WaSettingController::class, 'sendBulkEmailInvitation'])->name('admin.invitation.send-bulk-email');
     Route::post('/invitation/deadline', [WaSettingController::class, 'updateInvitationDeadline'])->name('admin.invitation.deadline');
     Route::post('/invitation/guests', [WaSettingController::class, 'storeInvitationGuest'])->name('admin.invitation.guests.store');
     Route::post('/invitation/guests/import', [WaSettingController::class, 'importInvitationGuests'])->name('admin.invitation.guests.import');

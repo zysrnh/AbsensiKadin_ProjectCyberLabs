@@ -461,35 +461,68 @@
                         </button>
                     </div>
 
-                    <!-- Search Input -->
-                    <div class="relative w-full sm:w-60">
-                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input 
-                            type="text" 
-                            id="searchGuestInput" 
-                            placeholder="Cari nama atau nomor..." 
-                            class="w-full pl-8.5 pr-3 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 rounded-lg focus:outline-none focus:border-blue-600 focus:bg-white transition"
-                            oninput="filterGuestTable()"
-                        >
+                    <!-- Search & Filter Industri/Status -->
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <select id="filterGuestIndustry" onchange="filterGuestTable()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 rounded-lg focus:outline-none focus:border-blue-600 cursor-pointer">
+                            <option value="">Semua Industri</option>
+                            @foreach($guestIndustries ?? [] as $ind)
+                                <option value="{{ strtolower($ind) }}">{{ $ind }}</option>
+                            @endforeach
+                        </select>
+
+                        <select id="filterGuestStatus" onchange="filterGuestTable()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 rounded-lg focus:outline-none focus:border-blue-600 cursor-pointer">
+                            <option value="">Semua Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="sent">Terkirim</option>
+                        </select>
+
+                        <div class="relative w-full sm:w-52">
+                            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input 
+                                type="text" 
+                                id="searchGuestInput" 
+                                placeholder="Cari nama, instansi, industri..." 
+                                class="w-full pl-8.5 pr-3 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 rounded-lg focus:outline-none focus:border-blue-600 focus:bg-white transition"
+                                oninput="filterGuestTable()"
+                            >
+                        </div>
                     </div>
                 </div>
 
-                <!-- Slim Action Bar: Counter & Blast Button -->
-                <div class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-3 text-xs">
-                    <div class="flex items-center gap-2">
+                <!-- Slim Action Bar: Counter & Blast Button (WA + Email) -->
+                <div class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2.5">
                         <span id="selectedCountBadge" class="font-medium text-slate-600">0 kontak dipilih</span>
+                        <button type="button" onclick="selectVisibleGuests()" class="px-2 py-0.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-[11px] rounded cursor-pointer">
+                            Pilih yang Tampil
+                        </button>
                     </div>
 
-                    <!-- Tombol Blast Twilio Massal -->
-                    <button 
-                        type="button" 
-                        id="btnBulkTwilio" 
-                        onclick="sendBulkTwilio()" 
-                        disabled
-                        class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:hover:bg-blue-600 disabled:cursor-not-allowed text-white font-bold text-xs rounded-md transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                    >
+                    <div class="flex items-center gap-2">
+                        <!-- Tombol Kirim Email Massal -->
+                        <button 
+                            type="button" 
+                            id="btnBulkEmail" 
+                            onclick="sendBulkEmail()" 
+                            disabled
+                            class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-md transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span>Kirim Email (<span id="bulkEmailCountNum">0</span>)</span>
+                        </button>
+
+                        <!-- Tombol Blast Twilio Massal -->
+                        <button 
+                            type="button" 
+                            id="btnBulkTwilio" 
+                            onclick="sendBulkTwilio()" 
+                            disabled
+                            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:hover:bg-blue-600 disabled:cursor-not-allowed text-white font-bold text-xs rounded-md transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
@@ -518,7 +551,7 @@
                         </thead>
                         <tbody id="guestTableBody" class="divide-y divide-slate-100 bg-white">
                             @forelse($invitationGuests as $g)
-                            <tr class="hover:bg-slate-50 transition-colors guest-row-item" data-type="guest" data-name="{{ strtolower($g->name) }}" data-phone="{{ $g->phone }}" data-company="{{ strtolower($g->company ?? '') }}">
+                            <tr class="hover:bg-slate-50 transition-colors guest-row-item" data-type="guest" data-name="{{ strtolower($g->name) }}" data-phone="{{ $g->phone }}" data-company="{{ strtolower($g->company ?? '') }}" data-industry="{{ strtolower($g->industry ?? '') }}" data-status="{{ $g->status }}">
                                 <td class="px-3 py-2.5 text-center">
                                     <input 
                                         type="checkbox" 
@@ -1509,9 +1542,13 @@
         
         document.getElementById('selectedCountBadge').textContent = `${count} kontak dipilih`;
         document.getElementById('bulkCountNum').textContent = count;
+        const emailCountEl = document.getElementById('bulkEmailCountNum');
+        if (emailCountEl) emailCountEl.textContent = count;
         
         const btnBulk = document.getElementById('btnBulkTwilio');
         btnBulk.disabled = (count === 0);
+        const btnEmail = document.getElementById('btnBulkEmail');
+        if (btnEmail) btnEmail.disabled = (count === 0);
 
         const selectAll = activeContainer.querySelector('.master-checkbox');
         if (selectAll) {
@@ -1520,8 +1557,23 @@
         }
     }
 
+    function selectVisibleGuests() {
+        const activeContainer = currentActiveTab === 'guest'
+            ? document.getElementById('containerGuests')
+            : document.getElementById('containerParticipants');
+        activeContainer.querySelectorAll('.guest-row-item').forEach(row => {
+            if (row.style.display !== 'none') {
+                const cb = row.querySelector('.guest-checkbox');
+                if (cb) cb.checked = true;
+            }
+        });
+        updateBulkUI();
+    }
+
     function filterGuestTable() {
         const query = document.getElementById('searchGuestInput').value.toLowerCase().trim();
+        const industryFilter = (document.getElementById('filterGuestIndustry')?.value || '').toLowerCase().trim();
+        const statusFilter = (document.getElementById('filterGuestStatus')?.value || '').toLowerCase().trim();
         const activeContainer = currentActiveTab === 'guest' 
             ? document.getElementById('containerGuests') 
             : document.getElementById('containerParticipants');
@@ -1531,13 +1583,64 @@
             const name = row.getAttribute('data-name') || '';
             const phone = row.getAttribute('data-phone') || '';
             const company = row.getAttribute('data-company') || '';
-            if (name.includes(query) || phone.includes(query) || company.includes(query)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            const industry = row.getAttribute('data-industry') || '';
+            const status = row.getAttribute('data-status') || '';
+
+            const matchesSearch = !query || name.includes(query) || phone.includes(query) || company.includes(query) || industry.includes(query);
+            const matchesIndustry = !industryFilter || industry === industryFilter;
+            const matchesStatus = !statusFilter || status === statusFilter;
+
+            row.style.display = (matchesSearch && matchesIndustry && matchesStatus) ? '' : 'none';
         });
         updateBulkUI();
+    }
+
+    function sendBulkEmail() {
+        const activeContainer = currentActiveTab === 'guest'
+            ? document.getElementById('containerGuests')
+            : document.getElementById('containerParticipants');
+        const ids = Array.from(activeContainer.querySelectorAll('.guest-checkbox:checked')).map(cb => cb.value);
+        if (!ids.length) return;
+
+        const attachFlyer = document.getElementById('attachFlyerToggle')?.checked || false;
+
+        Swal.fire({
+            title: `Kirim Undangan Email ke ${ids.length} Kontak?`,
+            text: 'Kontak yang tidak memiliki alamat email valid akan dilewati otomatis.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Kirim Email',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#0f172a'
+        }).then(result => {
+            if (!result.isConfirmed) return;
+            Swal.fire({ title: 'Mengirim Email Undangan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            fetch("{{ route('admin.invitation.send-bulk-email') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    ids: ids,
+                    target_type: currentActiveTab,
+                    custom_message: textArea.value.trim(),
+                    attach_flyer: attachFlyer ? 1 : 0
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({ icon: 'success', title: 'Selesai', text: data.message, confirmButtonColor: '#0f172a' })
+                        .then(() => location.reload());
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: data.message || 'Gagal mengirim email.' });
+                }
+            })
+            .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Gagal menghubungi server.' }));
+        });
     }
 
     // Pilih tamu ke Form Editor Atas

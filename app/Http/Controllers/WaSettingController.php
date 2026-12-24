@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InvitationMail;
 use App\Models\Event;
 use App\Models\InvitationGuest;
 use App\Models\Participant;
@@ -10,6 +11,8 @@ use App\Services\ExcelExportService;
 use App\Services\ExcelImportService;
 use App\Services\TwilioService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class WaSettingController extends Controller
 {
@@ -310,6 +313,12 @@ class WaSettingController extends Controller
 
         $participants = Participant::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
         $invitationGuests = InvitationGuest::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
+        $guestIndustries = $invitationGuests->pluck('industry')
+            ->merge($participants->pluck('industry'))
+            ->filter(fn ($v) => !empty($v) && $v !== '-')
+            ->unique()
+            ->sort()
+            ->values();
         $contentSidInvitation = Setting::get('twilio_invitation_template_id', '');
 
         return view('admin.invitation', compact(
@@ -317,6 +326,7 @@ class WaSettingController extends Controller
             'eventSettings', 
             'participants', 
             'invitationGuests',
+            'guestIndustries',
             'deadlineSettings', 
             'contentSidInvitation',
             'eventFlyer',
@@ -686,15 +696,16 @@ class WaSettingController extends Controller
             ? $request->custom_message 
             : Setting::get('wa_invitation_template', $defaultInvitationTemplate);
 
-        $eventTitle = Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact');
-        $eventDate = Setting::get('event_date', '27 Oktober 2026');
-        $eventTime = Setting::get('event_time', '15.30 - 19.00 WIB');
-        $eventVenue = Setting::get('event_venue_name', 'SCBD Area');
-        $eventDresscode = Setting::get('event_dresscode', 'By invitation only. Kindly confirm your attendance with the GWI team');
-        $linkForm = route('home');
-        
-        $flyerPath = Setting::get('event_flyer', '');
-        $flyerUrl = !empty($flyerPath) ? asset($flyerPath) : route('home');
+        $activeEvent = Event::currentAdminEvent() ?? Event::defaultPublicEvent();
+        $eventTitle = $activeEvent?->title ?? Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact');
+        $eventDate = $activeEvent?->date ?? Setting::get('event_date', '27 Oktober 2026');
+        $eventTime = $activeEvent?->time ?? Setting::get('event_time', '15.30 - 19.00 WIB');
+        $eventVenue = $activeEvent?->venue_name ?? Setting::get('event_venue_name', 'SCBD Area');
+        $eventDresscode = $activeEvent?->dresscode ?? Setting::get('event_dresscode', 'By invitation only. Kindly confirm your attendance with the GWI team');
+        $linkForm = $activeEvent ? route('events.show', $activeEvent->slug) : route('home');
+
+        $flyerPath = $activeEvent?->flyer ?: Setting::get('event_flyer', '');
+        $flyerUrl = !empty($flyerPath) ? asset($flyerPath) : $linkForm;
 
         $deadlineEnabled = Setting::get('registration_deadline_enabled', '0') === '1';
         $deadlineText = Setting::get('registration_deadline_text', '27 Oktober 2026, 23:59 WIB');
@@ -762,6 +773,98 @@ class WaSettingController extends Controller
             'sent_count' => $sentCount,
             'fail_count' => $failCount,
             'message' => "Blast selesai: {$sentCount} undangan berhasil dikirim via Twilio." . ($failCount > 0 ? " ({$failCount} gagal)." : ""),
+        ]);
+    }
+
+    /**
+     * Kirim undangan pendaftaran massal via Email ke kontak terpilih
+     */
+    public function sendBulkEmailInvitation(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'target_type' => 'nullable|string',
+            'custom_message' => 'nullable|string',
+            'attach_flyer' => 'nullable',
+        ]);
+
+        $targetType = $request->get('target_type', 'guest');
+        $recipients = $targetType === 'participant'
+            ? Participant::whereIn('id', $request->ids)->get()
+            : InvitationGuest::whereIn('id', $request->ids)->get();
+
+        if ($recipients->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'Tidak ada tamu yang dipilih.'], 400);
+        }
+
+        $activeEvent = Event::currentAdminEvent() ?? Event::defaultPublicEvent();
+        $eventTitle = $activeEvent?->title ?? Setting::get('event_title', 'The Executive Roundtable');
+        $eventDate = $activeEvent?->date ?? Setting::get('event_date', '-');
+        $eventTime = $activeEvent?->time ?? Setting::get('event_time', '-');
+        $eventVenue = $activeEvent?->venue_name ?? Setting::get('event_venue_name', '-');
+        $eventDresscode = $activeEvent?->dresscode ?? Setting::get('event_dresscode', '-');
+        $linkForm = $activeEvent ? route('events.show', $activeEvent->slug) : route('home');
+
+        $flyerPath = $activeEvent?->flyer ?: Setting::get('event_flyer', '');
+        $flyerUrl = !empty($flyerPath) ? asset($flyerPath) : $linkForm;
+        $deadlineEnabled = Setting::get('registration_deadline_enabled', '0') === '1';
+        $batasWaktu = $deadlineEnabled ? Setting::get('registration_deadline_text', '-') : 'Sesuai kuota tersedia';
+
+        $template = $request->filled('custom_message')
+            ? $request->custom_message
+            : Setting::get('wa_invitation_template', "Yth. Bapak/Ibu {nama},\n\nKami mengundang Anda untuk hadir pada acara {nama_acara} ({tanggal}, {waktu} di {venue}).\n\nSilakan daftar di: {link_form}");
+
+        $attachFlyer = $request->boolean('attach_flyer') || $request->attach_flyer === '1' || $request->attach_flyer === 1 || $request->attach_flyer === 'true';
+
+        $sentCount = 0;
+        $skippedNoEmail = 0;
+        $failCount = 0;
+
+        foreach ($recipients as $recipient) {
+            $email = trim((string) ($recipient->email ?? ''));
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $skippedNoEmail++;
+                continue;
+            }
+
+            $body = str_replace([
+                '{nama}', '{nama_acara}', '{tanggal}', '{waktu}', '{venue}', '{dresscode}', '{link_form}', '{batas_waktu}', '{link_flyer}',
+            ], [
+                $recipient->name, $eventTitle, $eventDate, $eventTime, $eventVenue, $eventDresscode, $linkForm, $batasWaktu, $flyerUrl,
+            ], $template);
+
+            $body = str_replace('*', '', $body);
+
+            try {
+                Mail::to($email)->send(new InvitationMail(
+                    recipientName: $recipient->name,
+                    renderedBody: $body,
+                    registrationUrl: $linkForm,
+                    event: $activeEvent,
+                    flyerPath: $attachFlyer ? $flyerPath : null,
+                ));
+
+                if ($targetType === 'guest') {
+                    $recipient->update([
+                        'status' => 'sent',
+                        'sent_at' => now(),
+                    ]);
+                }
+                $sentCount++;
+            } catch (\Throwable $e) {
+                Log::warning("Gagal kirim email undangan ke {$email}: " . $e->getMessage());
+                $failCount++;
+            }
+        }
+
+        return response()->json([
+            'success' => $sentCount > 0,
+            'sent_count' => $sentCount,
+            'skipped_no_email' => $skippedNoEmail,
+            'fail_count' => $failCount,
+            'message' => "Pengiriman email selesai: {$sentCount} berhasil dikirim"
+                . ($skippedNoEmail > 0 ? ", {$skippedNoEmail} dilewati (tidak ada email)" : '')
+                . ($failCount > 0 ? ", {$failCount} gagal." : '.'),
         ]);
     }
 
