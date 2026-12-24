@@ -1,43 +1,43 @@
 <!-- Modal Smart Import Excel (Auto-Detect Header + Preview Mapping) -->
 <div id="smartExcelImportModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         <!-- Header -->
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
             <div>
-                <h3 id="smartImportTitle" class="text-base font-bold text-slate-900" data-i18n="imp_title">Import Data Excel (.xlsx / .csv)</h3>
+                <h3 id="smartImportTitle" class="text-sm sm:text-base font-extrabold text-slate-900" data-i18n="imp_title">Import Data Excel (.xlsx / .csv)</h3>
                 <p class="text-xs text-slate-500 mt-0.5" data-i18n="imp_subtitle">Mendukung header Bahasa Indonesia &amp; Inggris, urutan kolom bebas, dan deteksi duplikat otomatis.</p>
             </div>
-            <button type="button" onclick="closeSmartExcelImport()" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500">
+            <button type="button" onclick="closeSmartExcelImport()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
         <!-- Body -->
-        <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="p-5 overflow-y-auto space-y-3.5 flex-1">
             <!-- Step 1: Upload & Template -->
             <div id="smartImportStepUpload" class="space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    <div class="text-xs text-slate-600" data-i18n="imp_template_hint">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                    <div class="text-xs text-slate-600 font-medium" data-i18n="imp_template_hint">
                         Belum punya file atau mau pakai format standar?
                     </div>
-                    <a id="smartImportTemplateBtn" href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 rounded-lg text-xs font-semibold">
+                    <a id="smartImportTemplateBtn" href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 rounded-xl text-xs font-bold shadow-2xs transition-colors">
                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         <span data-i18n="imp_download_tpl">Download Template (.xlsx)</span>
                     </a>
                 </div>
 
-                <label for="smartImportFileInput" class="block border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-lg p-6 text-center cursor-pointer bg-white transition-colors">
-                    <svg class="w-8 h-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                    <p class="text-sm font-semibold text-slate-800" id="smartImportFileName" data-i18n="imp_dropzone_title">Klik untuk pilih file Excel (.xlsx, .csv, .ods)</p>
-                    <p class="text-xs text-slate-500 mt-1" data-i18n="imp_dropzone_desc">Maksimal 20 MB. Jika file Anda masih berformat .xls lama, silakan Save As ke .xlsx terlebih dahulu.</p>
+                <label for="smartImportFileInput" class="block border-2 border-dashed border-slate-300 hover:border-slate-500 rounded-xl p-4 text-center cursor-pointer bg-slate-50/40 hover:bg-slate-50 transition-colors">
+                    <svg class="w-7 h-7 text-slate-400 mx-auto mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    <p class="text-xs sm:text-sm font-bold text-slate-800" id="smartImportFileName" data-i18n="imp_dropzone_title">Klik untuk pilih file Excel (.xlsx, .csv, .ods)</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="imp_dropzone_desc">Maksimal 20 MB. Jika file Anda masih berformat .xls lama, silakan Save As ke .xlsx terlebih dahulu.</p>
                     <input type="file" id="smartImportFileInput" accept=".xlsx,.csv,.ods,.txt" class="hidden" onchange="handleSmartImportFileSelect(this)">
                 </label>
 
-                <div id="smartImportErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 font-medium"></div>
+                <div id="smartImportErrorBox" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium"></div>
 
                 <!-- Contoh Format Tabel Excel di Dalam Modal -->
-                <div class="border border-slate-200 rounded-lg overflow-hidden">
-                    <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider" data-i18n="imp_example_title">Contoh Format Isi Excel</span>
                         <span class="text-[11px] text-slate-500" data-i18n="imp_example_note">Urutan kolom bebas (otomatis terdeteksi)</span>
                     </div>
@@ -45,13 +45,13 @@
                         <table class="w-full text-left border-collapse text-[11px]">
                             <thead>
                                 <tr class="bg-slate-900 text-white">
-                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Nama Lengkap</th>
-                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">No. HP / WhatsApp</th>
-                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Email</th>
-                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Perusahaan</th>
-                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Jabatan</th>
-                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Industri</th>
-                                    <th class="px-2.5 py-1.5 font-semibold whitespace-nowrap">Sub-Industri</th>
+                                    <th class="px-2.5 py-2 font-semibold whitespace-nowrap" data-i18n="imp_col_name">Nama Lengkap</th>
+                                    <th class="px-2.5 py-2 font-semibold whitespace-nowrap" data-i18n="imp_col_phone">No. HP / WhatsApp</th>
+                                    <th class="px-2.5 py-2 font-semibold whitespace-nowrap" data-i18n="imp_col_email">Email</th>
+                                    <th class="px-2.5 py-2 font-semibold whitespace-nowrap" data-i18n="imp_col_company">Perusahaan</th>
+                                    <th class="px-2.5 py-2 font-semibold whitespace-nowrap" data-i18n="imp_col_position">Jabatan</th>
+                                    <th class="px-2.5 py-2 font-semibold whitespace-nowrap" data-i18n="imp_col_industry">Industri</th>
+                                    <th class="px-2.5 py-2 font-semibold whitespace-nowrap" data-i18n="imp_col_subindustry">Sub-Industri</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 bg-white text-slate-700">
@@ -103,13 +103,13 @@
         </div>
 
         <!-- Footer -->
-        <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
             <span id="smartImportStatusText" class="text-xs text-slate-500"></span>
             <div class="flex items-center gap-2">
-                <button type="button" onclick="closeSmartExcelImport()" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold" data-i18n="btn_cancel">
+                <button type="button" onclick="closeSmartExcelImport()" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold cursor-pointer transition-colors" data-i18n="btn_cancel">
                     Batal
                 </button>
-                <button type="button" id="smartImportCommitBtn" onclick="submitSmartExcelImport()" disabled class="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold" data-i18n="imp_btn_process">
+                <button type="button" id="smartImportCommitBtn" onclick="submitSmartExcelImport()" disabled class="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold cursor-pointer transition-colors" data-i18n="imp_btn_process">
                     Proses Import
                 </button>
             </div>
@@ -131,9 +131,12 @@
     window.openSmartExcelImport = function(config) {
         window._smartImportState.previewUrl = config.previewUrl;
         window._smartImportState.commitUrl = config.commitUrl;
-        document.getElementById('smartImportTitle').textContent = config.title || 'Import Data Excel';
+        const lang = window.currentAdminLang || 'id';
+        const dict = window.adminTranslations?.[lang] || {};
+        document.getElementById('smartImportTitle').textContent = (lang === 'en' ? (dict.imp_title || 'Import Excel Data (.xlsx / .csv)') : (config.title || dict.imp_title || 'Import Data Excel'));
         document.getElementById('smartImportTemplateBtn').href = config.templateUrl || '#';
         resetSmartExcelImport();
+        if (typeof applyAdminLanguage === 'function') applyAdminLanguage(lang);
         document.getElementById('smartExcelImportModal').classList.remove('hidden');
     };
 
@@ -144,8 +147,10 @@
     window.resetSmartExcelImport = function() {
         window._smartImportState.tempToken = '';
         window._smartImportState.extension = '';
+        const lang = window.currentAdminLang || 'id';
+        const dict = window.adminTranslations?.[lang] || {};
         document.getElementById('smartImportFileInput').value = '';
-        document.getElementById('smartImportFileName').textContent = 'Klik untuk pilih file Excel (.xlsx, .csv, .ods)';
+        document.getElementById('smartImportFileName').textContent = dict.imp_dropzone_title || 'Klik untuk pilih file Excel (.xlsx, .csv, .ods)';
         document.getElementById('smartImportErrorBox').classList.add('hidden');
         document.getElementById('smartImportStepUpload').classList.remove('hidden');
         document.getElementById('smartImportStepPreview').classList.add('hidden');
