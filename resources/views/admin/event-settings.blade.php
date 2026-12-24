@@ -3,6 +3,10 @@
 @section('title', 'Pengaturan Acara - Wonderful 2026')
 @section('page_title', 'Pengaturan Acara')
 
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+@endpush
+
 @section('content')
 <div class="space-y-5 w-full">
 
@@ -49,11 +53,15 @@
                     </div>
                     <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Acara *</label>
-                        <input type="text" name="date" required placeholder="15 November 2026" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                        <input type="text" name="date" id="createEventDate" required readonly placeholder="Pilih tanggal..." class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all cursor-pointer">
                     </div>
                     <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Waktu Acara *</label>
-                        <input type="text" name="time" required placeholder="09.00 - 16.00 WIB" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                        <input type="hidden" name="time" id="createEventTimeCombined" value="09.00 - 16.00 WIB">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="createTimeStart" readonly value="09.00" placeholder="Mulai" class="input-3d w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-center font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white cursor-pointer">
+                            <input type="text" id="createTimeEnd" readonly value="16.00" placeholder="Selesai" class="input-3d w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-center font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white cursor-pointer">
+                        </div>
                     </div>
                     <div class="md:col-span-4">
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Venue *</label>
@@ -364,24 +372,27 @@
                         id="event_date" 
                         value="{{ old('event_date', $settings['event_date']) }}" 
                         required 
-                        placeholder="Contoh: 28 Oktober 2026" 
-                        class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
+                        readonly
+                        placeholder="Pilih tanggal acara..." 
+                        class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all cursor-pointer"
                     >
                 </div>
 
                 <div>
-                    <label for="event_time" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
                         Jam / Waktu Pelaksanaan <span class="text-rose-500">*</span>
                     </label>
-                    <input 
-                        type="text" 
-                        name="event_time" 
-                        id="event_time" 
-                        value="{{ old('event_time', $settings['event_time']) }}" 
-                        required 
-                        placeholder="Contoh: 08:30 - 16:30 WIB" 
-                        class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
-                    >
+                    <input type="hidden" name="event_time" id="event_time" value="{{ old('event_time', $settings['event_time']) }}">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="relative">
+                            <input type="text" id="editTimeStart" readonly placeholder="Jam Mulai" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white cursor-pointer">
+                            <span class="absolute right-3 top-2.5 text-[10px] font-bold text-slate-400 pointer-events-none">Mulai</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="editTimeEnd" readonly placeholder="Jam Selesai" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white cursor-pointer">
+                            <span class="absolute right-3 top-2.5 text-[10px] font-bold text-slate-400 pointer-events-none">Selesai</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -522,7 +533,60 @@
     </form>
 
 </div>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof flatpickr === 'undefined') return;
+
+        // Date Picker (Panel Buat Event Baru & Form Edit Event)
+        flatpickr('#createEventDate', {
+            locale: 'id',
+            dateFormat: 'l, j F Y',
+            defaultDate: new Date()
+        });
+
+        flatpickr('#event_date', {
+            locale: 'id',
+            dateFormat: 'l, j F Y',
+            allowInput: true
+        });
+
+        // Helper sinkronisasi jam mulai - jam selesai -> "09.00 - 16.00 WIB"
+        function bindTimeRange(startId, endId, targetId) {
+            const startEl = document.getElementById(startId);
+            const endEl = document.getElementById(endId);
+            const targetEl = document.getElementById(targetId);
+            if (!startEl || !endEl || !targetEl) return;
+
+            const existing = (targetEl.value || '').match(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/);
+            const initStart = existing ? existing[1].replace(':', '.') : (startEl.value || '09.00');
+            const initEnd = existing ? existing[2].replace(':', '.') : (endEl.value || '16.00');
+            startEl.value = initStart;
+            endEl.value = initEnd;
+
+            const sync = () => {
+                targetEl.value = `${startEl.value} - ${endEl.value} WIB`;
+            };
+
+            const timeConfig = {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H.i',
+                time_24hr: true,
+                minuteIncrement: 15,
+                onChange: sync
+            };
+
+            flatpickr(startEl, { ...timeConfig, defaultDate: initStart });
+            flatpickr(endEl, { ...timeConfig, defaultDate: initEnd });
+            sync();
+        }
+
+        bindTimeRange('createTimeStart', 'createTimeEnd', 'createEventTimeCombined');
+        bindTimeRange('editTimeStart', 'editTimeEnd', 'event_time');
+    });
+
     window.toggleCreateEventPanel = function(forceOpen = null) {
         const panel = document.getElementById('panelCreateEvent');
         const icon = document.getElementById('iconToggleCreateEvent');
