@@ -293,24 +293,38 @@ class DashboardController extends Controller
     }
 
     /**
-     * Cetak ID Card Lanyard / Name Tag satuan untuk 1 peserta
+     * Helper ambil konfigurasi acara & layout ID Card per event
      */
-    public function printIdCard(Participant $participant)
+    private function resolveIdCardContext(?Event $event): array
     {
-        $participants = collect([$participant]);
-        $rawTitle = Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact');
-        $rawVenue = Setting::get('event_venue_name', 'SCBD Area');
+        $rawTitle = $event?->title ?? Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact');
+        $rawVenue = $event?->venue_name ?? Setting::get('event_venue_name', 'SCBD Area');
 
         $cleanTitle = str_ireplace(['KADIN Indonesia', 'KADIN', 'C LEVEL Indonesia', 'C LEVEL'], 'Wonderful', $rawTitle);
         $cleanVenue = str_ireplace(['Menara Kadin Indonesia', 'Menara Kadin', 'Grand Ballroom C LEVEL Indonesia'], 'SCBD Area', $rawVenue);
 
         $eventSettings = [
             'nama_acara' => $cleanTitle,
-            'tanggal' => Setting::get('event_date', '27 Oktober 2026'),
+            'tanggal' => $event?->date ?? Setting::get('event_date', '27 Oktober 2026'),
             'venue' => $cleanVenue,
         ];
 
-        $idCardConfig = json_decode(Setting::get('id_card_config', '{}'), true) ?: [];
+        $globalConfig = json_decode(Setting::get('id_card_config', '{}'), true) ?: [];
+        $idCardConfig = ($event && !empty($event->id_card_settings))
+            ? $event->id_card_settings
+            : $globalConfig;
+
+        return [$eventSettings, $idCardConfig];
+    }
+
+    /**
+     * Cetak ID Card Lanyard / Name Tag satuan untuk 1 peserta
+     */
+    public function printIdCard(Participant $participant)
+    {
+        $participants = collect([$participant]);
+        $targetEvent = $participant->event ?? Event::currentAdminEvent();
+        [$eventSettings, $idCardConfig] = $this->resolveIdCardContext($targetEvent);
 
         return view('admin.id-card', compact('participants', 'eventSettings', 'idCardConfig'));
     }
@@ -320,7 +334,11 @@ class DashboardController extends Controller
      */
     public function printBulkIdCards(Request $request)
     {
+        $activeEvent = Event::currentAdminEvent();
         $query = Participant::query();
+        if ($activeEvent) {
+            $query->where('event_id', $activeEvent->id);
+        }
 
         if ($request->filled('ids')) {
             $ids = is_array($request->ids) ? $request->ids : explode(',', $request->ids);
@@ -333,12 +351,21 @@ class DashboardController extends Controller
                       ->orWhere('company', 'like', "%{$search}%")
                       ->orWhere('position', 'like', "%{$search}%")
                       ->orWhere('phone', 'like', "%{$search}%")
+                      ->orWhere('industry', 'like', "%{$search}%")
                       ->orWhere('qr_token', 'like', "%{$search}%");
                 });
             }
 
             if ($request->filled('status')) {
                 $query->where('status', $request->status);
+            }
+
+            if ($request->filled('approval_status')) {
+                $query->where('approval_status', $request->approval_status);
+            }
+
+            if ($request->filled('industry')) {
+                $query->where('industry', $request->industry);
             }
 
             if ($request->filled('rsvp')) {
@@ -353,36 +380,27 @@ class DashboardController extends Controller
         }
 
         $participants = $query->latest()->get();
-
-        $rawTitle = Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact');
-        $rawVenue = Setting::get('event_venue_name', 'SCBD Area');
-
-        $cleanTitle = str_ireplace(['KADIN Indonesia', 'KADIN', 'C LEVEL Indonesia', 'C LEVEL'], 'Wonderful', $rawTitle);
-        $cleanVenue = str_ireplace(['Menara Kadin Indonesia', 'Menara Kadin', 'Grand Ballroom C LEVEL Indonesia'], 'SCBD Area', $rawVenue);
-
-        $eventSettings = [
-            'nama_acara' => $cleanTitle,
-            'tanggal' => Setting::get('event_date', '27 Oktober 2026'),
-            'venue' => $cleanVenue,
-        ];
-
-        $idCardConfig = json_decode(Setting::get('id_card_config', '{}'), true) ?: [];
+        [$eventSettings, $idCardConfig] = $this->resolveIdCardContext($activeEvent);
 
         return view('admin.id-card', compact('participants', 'eventSettings', 'idCardConfig'));
     }
 
     /**
-     * Simpan kustomisasi format ID Card Lanyard
+     * Simpan kustomisasi format ID Card Lanyard (per Event aktif)
      */
     public function saveIdCardSettings(Request $request)
     {
-        $existing = json_decode(Setting::get('id_card_config', '{}'), true) ?: [];
+        $activeEvent = Event::currentAdminEvent();
+        $existing = ($activeEvent && !empty($activeEvent->id_card_settings))
+            ? $activeEvent->id_card_settings
+            : (json_decode(Setting::get('id_card_config', '{}'), true) ?: []);
+
         $data = $request->except(['_token', 'background_image_file']);
 
         // Handle upload gambar background custom jika ada
         if ($request->hasFile('background_image_file')) {
             $file = $request->file('background_image_file');
-            $filename = 'id_card_bg_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = 'id_card_bg_' . ($activeEvent?->id ?? 'global') . '_' . time() . '.' . $file->getClientOriginalExtension();
             $destinationPath = public_path('uploads/id_card');
 
             if (!file_exists($destinationPath)) {
@@ -394,12 +412,16 @@ class DashboardController extends Controller
         }
 
         $merged = array_merge($existing, $data);
-        Setting::set('id_card_config', json_encode($merged));
+        if ($activeEvent) {
+            $activeEvent->update(['id_card_settings' => $merged]);
+        } else {
+            Setting::set('id_card_config', json_encode($merged));
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Pengaturan ID Card berhasil disimpan!',
+                'message' => 'Pengaturan ID Card berhasil disimpan' . ($activeEvent ? " untuk event {$activeEvent->title}!" : '!'),
                 'config' => $merged,
             ]);
         }
@@ -408,11 +430,16 @@ class DashboardController extends Controller
     }
 
     /**
-     * Reset kustomisasi format ID Card ke default bawaan
+     * Reset kustomisasi format ID Card ke default bawaan (per Event aktif)
      */
     public function resetIdCardSettings(Request $request)
     {
-        Setting::set('id_card_config', null);
+        $activeEvent = Event::currentAdminEvent();
+        if ($activeEvent) {
+            $activeEvent->update(['id_card_settings' => null]);
+        } else {
+            Setting::set('id_card_config', null);
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

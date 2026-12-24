@@ -26,6 +26,7 @@ class Event extends Model
         'flyer',
         'flyer_fit',
         'event_deck_path',
+        'id_card_settings',
         'display_welcome_text',
         'display_event_title',
         'display_instruction_text',
@@ -40,6 +41,7 @@ class Event extends Model
         'registration_deadline_enabled' => 'boolean',
         'registration_quota' => 'integer',
         'is_active' => 'boolean',
+        'id_card_settings' => 'array',
     ];
 
     public function participants(): HasMany

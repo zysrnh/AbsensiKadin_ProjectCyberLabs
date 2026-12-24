@@ -440,6 +440,39 @@
                 opacity: var(--id-card-bg-opacity) !important;
             }
         }
+
+        /* Mode Label Stiker Name Tag (80mm x 50mm) */
+        .sticker-label-box {
+            display: none;
+            width: 80mm;
+            height: 50mm;
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            padding: 5mm;
+            box-sizing: border-box;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        body.sticker-mode .id-card-box {
+            display: none !important;
+        }
+        body.sticker-mode .sticker-label-box {
+            display: flex !important;
+        }
+        @media print {
+            body.sticker-mode .id-card-page-wrapper {
+                width: 80mm !important;
+                height: 50mm !important;
+                padding: 0 !important;
+            }
+            body.sticker-mode .sticker-label-box {
+                border: none !important;
+                border-radius: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="p-4 sm:p-6 lg:p-8 min-h-screen">
@@ -469,6 +502,16 @@
                 <span id="workspaceThemeIcon">&#9790;</span>
                 <span id="workspaceThemeText">Mode Gelap Layar</span>
             </button>
+
+            <!-- Mode Cetak: ID Card vs Label Stiker Name Tag -->
+            <div class="inline-flex items-center p-1 bg-slate-100 border border-slate-200 rounded-xl">
+                <button type="button" id="btnModeFullCard" onclick="setPrintMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs cursor-pointer transition-all">
+                    ID Card Lanyard
+                </button>
+                <button type="button" id="btnModeSticker" onclick="setPrintMode('sticker')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                    Label Name Tag (80×50mm)
+                </button>
+            </div>
 
             <!-- Toggle Editor Panel Button -->
             <button 
@@ -1113,6 +1156,22 @@
                 @forelse($participants as $p)
                 <!-- Single ID Card Page Wrapper -->
                 <div class="id-card-page-wrapper">
+                    <!-- Mode Label Stiker Name Tag (Nama, Jabatan, Perusahaan) -->
+                    <div class="sticker-label-box">
+                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1 truncate max-w-full">
+                            {{ $eventSettings['nama_acara'] ?? '' }}
+                        </div>
+                        <div class="text-lg font-black text-slate-950 leading-tight uppercase break-words">
+                            {{ $p->name }}
+                        </div>
+                        <div class="text-xs font-semibold text-slate-600 mt-1">
+                            {{ $p->position ?: '-' }}
+                        </div>
+                        <div class="text-xs font-extrabold text-slate-900 mt-0.5 uppercase tracking-wide">
+                            {{ $p->company ?: '-' }}
+                        </div>
+                    </div>
+
                     <div class="id-card-box">
                         
                         <!-- Layer Background Image Kustom -->
@@ -1916,6 +1975,28 @@
 
             applyStyles();
         });
+    </script>
+    <script>
+        window.setPrintMode = function(mode) {
+            const btnCard = document.getElementById('btnModeFullCard');
+            const btnSticker = document.getElementById('btnModeSticker');
+            const editorPanel = document.getElementById('editorPanel');
+            if (mode === 'sticker') {
+                document.body.classList.add('sticker-mode');
+                btnSticker.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
+                btnSticker.classList.remove('text-slate-600');
+                btnCard.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
+                btnCard.classList.add('text-slate-600');
+                if (editorPanel) editorPanel.classList.add('hidden');
+            } else {
+                document.body.classList.remove('sticker-mode');
+                btnCard.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
+                btnCard.classList.remove('text-slate-600');
+                btnSticker.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
+                btnSticker.classList.add('text-slate-600');
+                if (editorPanel) editorPanel.classList.remove('hidden');
+            }
+        };
     </script>
 </body>
 </html>
