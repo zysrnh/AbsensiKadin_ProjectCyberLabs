@@ -52,10 +52,7 @@
         }
 
         #sidebar {
-            transition: transform 0.3s var(--ease-expo), margin-left 0.25s var(--ease-expo);
-        }
-        body.sidebar-closed #sidebar {
-            margin-left: -16.5rem !important;
+            transition: width 0.25s var(--ease-expo), transform 0.25s var(--ease-expo), opacity 0.2s ease;
         }
 
         /* 3D Depth & Elevation Shadow System */
@@ -166,6 +163,9 @@
         @media (min-width: 1024px) {
             body.sidebar-closed #sidebar {
                 width: 0 !important;
+                min-width: 0 !important;
+                margin-left: 0 !important;
+                padding: 0 !important;
                 transform: translateX(-100%) !important;
                 overflow: hidden !important;
                 border-right: none !important;
