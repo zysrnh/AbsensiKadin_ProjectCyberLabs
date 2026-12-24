@@ -264,12 +264,14 @@
                             Reset ke template asal
                         </button>
                     </div>
+                    @include('admin.partials.locked-header')
                     <textarea 
                         id="ticketTextArea" 
                         rows="8" 
-                        class="input-3d w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
+                        class="input-3d w-full px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
                         oninput="onTicketTextManualInput()"
                     ></textarea>
+                    @include('admin.partials.locked-footer')
                     <div class="mt-1.5 text-[11px] text-slate-500 flex items-center justify-between">
                         <span>Pesan menyertakan link tiket web & gambar media via Twilio</span>
                         <span id="ticketCharCount" class="font-mono text-slate-400">0 karakter</span>

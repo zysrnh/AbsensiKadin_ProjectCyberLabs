@@ -57,7 +57,7 @@
     window.clearSavedTemplateEditor = function(textareaId, callbackName) {
         const ta = document.getElementById(textareaId);
         if (!ta) return;
-        ta.value = "Dear *{nama}*,\n\n";
+        ta.value = "";
         ta.focus();
         if (typeof window[callbackName] === 'function') {
             window[callbackName](ta.value);

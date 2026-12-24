@@ -270,13 +270,13 @@ class WaSettingController extends Controller
                     'id' => 'preset_en',
                     'name' => 'English — Executive Invitation (Default)',
                     'is_preset' => true,
-                    'content' => "Dear *{nama}*,\n\nYou are cordially invited to attend:\n\n📌 *{nama_acara}*\n📅 Date: {tanggal}\n⏰ Time: {waktu}\n📍 Venue: {venue}\n👔 Dress Code: {dresscode}\n\nDue to limited seating, please confirm your registration via the link below:\n🔗 {link_form}\n\n⏳ Registration Deadline: {batas_waktu}\n\nWarm regards,\n*Organizing Committee*",
+                    'content' => "You are cordially invited to attend:\n\n📌 *{nama_acara}*\n📅 Date: {tanggal}\n⏰ Time: {waktu}\n📍 Venue: {venue}\n👔 Dress Code: {dresscode}\n\nDue to limited seating, please confirm your registration via the link below:\n🔗 {link_form}\n\n⏳ Registration Deadline: {batas_waktu}",
                 ],
                 [
                     'id' => 'preset_id',
                     'name' => 'Indonesia — Undangan Resmi',
                     'is_preset' => true,
-                    'content' => "Yth. Bapak/Ibu *{nama}*,\n\nDengan hormat kami mengundang Anda untuk hadir pada kegiatan:\n\n📌 *{nama_acara}*\n📅 Tanggal: {tanggal}\n⏰ Waktu: {waktu}\n📍 Tempat: {venue}\n👔 Dresscode: {dresscode}\n\nMohon kesediaan Bapak/Ibu untuk melakukan registrasi melalui tautan berikut:\n🔗 {link_form}\n\n⏳ Batas Akhir: {batas_waktu}\n\nSalam hormat,\n*Panitia Penyelenggara*",
+                    'content' => "Dengan hormat kami mengundang Anda untuk hadir pada kegiatan:\n\n📌 *{nama_acara}*\n📅 Tanggal: {tanggal}\n⏰ Waktu: {waktu}\n📍 Tempat: {venue}\n👔 Dresscode: {dresscode}\n\nMohon kesediaan Bapak/Ibu untuk melakukan registrasi melalui tautan berikut:\n🔗 {link_form}\n\n⏳ Batas Akhir: {batas_waktu}",
                 ],
             ],
             'ticket' => [
@@ -284,13 +284,13 @@ class WaSettingController extends Controller
                     'id' => 'preset_en',
                     'name' => 'English — Official QR E-Ticket (Default)',
                     'is_preset' => true,
-                    'content' => "Dear *{nama}*,\n\nThank you for confirming your attendance. Here is your official QR E-Ticket:\n\n🔗 {link_tiket}\n\nTicket Code: *{kode_tiket}*\nCompany: {instansi}\nRole: {jabatan}\n\nPlease present this QR Code at the registration desk upon arrival.\n\nWarm regards,\n*Organizing Committee*",
+                    'content' => "Thank you for confirming your attendance. Here is your official QR E-Ticket:\n\n🔗 {link_tiket}\n\nTicket Code: *{kode_tiket}*\nCompany: {instansi}\nRole: {jabatan}\n\nPlease present this QR Code at the registration desk upon arrival.",
                 ],
                 [
                     'id' => 'preset_id',
                     'name' => 'Indonesia — Tiket QR Resmi',
                     'is_preset' => true,
-                    'content' => "Halo Bapak/Ibu *{nama}*,\n\nBerikut adalah tiket presensi QR Code resmi Anda:\n\n🔗 {link_tiket}\n\nKode Tiket: *{kode_tiket}*\nInstansi: {instansi}\nJabatan: {jabatan}\n\nSilakan tunjukkan QR Code kepada petugas saat tiba di lokasi acara.\n\nSalam hangat,\n*Panitia Penyelenggara*",
+                    'content' => "Berikut adalah tiket presensi QR Code resmi Anda:\n\n🔗 {link_tiket}\n\nKode Tiket: *{kode_tiket}*\nInstansi: {instansi}\nJabatan: {jabatan}\n\nSilakan tunjukkan QR Code kepada petugas saat tiba di lokasi acara.",
                 ],
             ],
             default => [
@@ -298,13 +298,13 @@ class WaSettingController extends Controller
                     'id' => 'preset_en',
                     'name' => 'English — Event Reminder (Default)',
                     'is_preset' => true,
-                    'content' => "Dear *{nama}*,\n\nThis is a friendly reminder for *{nama_acara}*:\n📅 Date: {tanggal}\n⏰ Time: {waktu}\n📍 Venue: {venue}\n👔 Dress Code: {dresscode}\n\nYour E-Ticket QR:\n🔗 {link_tiket}\n\nPlease confirm your attendance:\n✅ Attending: {link_konfirmasi_hadir}\n❌ Unable to Attend: {link_konfirmasi_batal}\n\nWarm regards,\n*Organizing Committee*",
+                    'content' => "This is a friendly reminder for *{nama_acara}*:\n📅 Date: {tanggal}\n⏰ Time: {waktu}\n📍 Venue: {venue}\n👔 Dress Code: {dresscode}\n\nYour E-Ticket QR:\n🔗 {link_tiket}\n\nPlease confirm your attendance:\n✅ Attending: {link_konfirmasi_hadir}\n❌ Unable to Attend: {link_konfirmasi_batal}",
                 ],
                 [
                     'id' => 'preset_id',
                     'name' => 'Indonesia — Pengingat Acara',
                     'is_preset' => true,
-                    'content' => "Halo Bapak/Ibu *{nama}*,\n\nMengingatkan kembali bahwa acara *{nama_acara}* akan berlangsung pada:\n📅 Tanggal: {tanggal}\n⏰ Waktu: {waktu}\n📍 Tempat: {venue}\n👔 Dresscode: {dresscode}\n\nTiket QR Anda:\n🔗 {link_tiket}\n\nKonfirmasi kehadiran:\n✅ Hadir: {link_konfirmasi_hadir}\n❌ Berhalangan: {link_konfirmasi_batal}\n\nTerima kasih,\n*Panitia Penyelenggara*",
+                    'content' => "Mengingatkan kembali bahwa acara *{nama_acara}* akan berlangsung pada:\n📅 Tanggal: {tanggal}\n⏰ Waktu: {waktu}\n📍 Tempat: {venue}\n👔 Dresscode: {dresscode}\n\nTiket QR Anda:\n🔗 {link_tiket}\n\nKonfirmasi kehadiran:\n✅ Hadir: {link_konfirmasi_hadir}\n❌ Berhalangan: {link_konfirmasi_batal}",
                 ],
             ],
         };

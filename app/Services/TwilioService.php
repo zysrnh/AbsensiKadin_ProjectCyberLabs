@@ -58,12 +58,14 @@ class TwilioService
 
     /**
      * Sanitize teks agar aman dikirim sebagai 1 variabel Twilio ContentVariables
-     * (Meta menolak newline berlebih / tab di dalam 1 variabel).
+     * sekaligus bersihkan pembuka/penutup jika masih ada agar tidak dobel.
      */
     public static function sanitizeTemplateVariable(string $text): string
     {
         $clean = str_replace(["\r\n", "\r", "\t"], ["\n", "\n", ' '], $text);
-        $clean = preg_replace("/\n{2,}/", "\n", $clean);
+        $clean = preg_replace('/^\s*(Dear|Halo|Yth\.?)\s+[^\n]*,?\s*\n+/iu', '', $clean);
+        $clean = preg_replace('/\n+\s*(Warm regards|Salam hangat|Salam hormat|Terima kasih[^\n]*),?\s*(\n.*)?$/iu', '', (string) $clean);
+        $clean = preg_replace("/\n{2,}/", "\n", (string) $clean);
 
         return trim((string) $clean);
     }

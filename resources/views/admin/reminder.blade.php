@@ -353,12 +353,14 @@
                             Simpan Sebagai Template Utama
                         </button>
                     </div>
+                    @include('admin.partials.locked-header')
                     <textarea 
                         id="reminderTextArea" 
-                        rows="12" 
-                        class="input-3d w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
+                        rows="10" 
+                        class="input-3d w-full px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
                         oninput="onMessageInput()"
                     ></textarea>
+                    @include('admin.partials.locked-footer')
                     <div class="mt-1.5 text-[11px] text-slate-500 flex items-center justify-between">
                         <span>Pesan mendukung WhatsApp Markdown (*tebal*, _miring_)</span>
                         <span id="charCount" class="font-mono text-slate-400">0 karakter</span>
