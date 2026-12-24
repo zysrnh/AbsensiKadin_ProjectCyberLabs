@@ -187,35 +187,72 @@
             @endphp
 
             <!-- Penanda & Switcher Event Aktif -->
-            <div class="px-3.5 pt-3 pb-2 border-b border-slate-800/80 bg-slate-950/50">
+            <div class="px-3.5 py-3 border-b border-slate-800/80 bg-slate-950/50 relative" id="sidebarEventSwitcherContainer">
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-widest {{ $isAllEventsMode ? 'text-amber-400' : 'text-emerald-400' }} flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full {{ $isAllEventsMode ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
-                        {{ $isAllEventsMode ? 'Mode Pantau Semua' : 'Event Aktif' }}
+                        {{ $isAllEventsMode ? 'Pantau Semua' : 'Event Aktif' }}
                     </span>
-                    <a href="{{ route('admin.event-settings') }}" class="text-[10px] text-slate-400 hover:text-white underline">Kelola</a>
+                    <a href="{{ route('admin.event-settings') }}" class="text-[10px] font-semibold text-slate-400 hover:text-white transition-colors">Kelola</a>
                 </div>
-                <form action="{{ route('admin.switch-event') }}" method="POST">
+
+                <form id="sidebarSwitchEventForm" action="{{ route('admin.switch-event') }}" method="POST">
                     @csrf
-                    <select name="event_id" onchange="this.form.submit()" class="w-full px-2.5 py-2 bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded-lg focus:outline-none focus:border-blue-500 cursor-pointer truncate">
-                        @foreach($sidebarEvents as $ev)
-                            <option value="{{ $ev->id }}" {{ (!$isAllEventsMode && $currentSidebarEvent && $currentSidebarEvent->id === $ev->id) ? 'selected' : '' }}>
-                                {{ \Illuminate\Support\Str::limit($ev->title, 28) }}{{ !$ev->is_active ? ' (Nonaktif)' : '' }}
-                            </option>
-                        @endforeach
-                        @if(auth()->user()?->isSuperAdmin() ?? true)
-                            <option value="all" {{ $isAllEventsMode ? 'selected' : '' }}>
-                                ★ Semua Event (Pantau Keseluruhan)
-                            </option>
-                        @endif
-                    </select>
+                    <input type="hidden" name="event_id" id="sidebarSwitchEventInput" value="">
                 </form>
-                @if($currentSidebarEvent)
-                    <p class="text-[10px] text-slate-400 mt-1.5 truncate" title="{{ $currentSidebarEvent->title }}">
-                        Slug: <span class="font-mono text-slate-300">/event/{{ $currentSidebarEvent->slug }}</span>
-                    </p>
-                @endif
+
+                <button type="button" onclick="toggleSidebarEventMenu(event)" class="w-full px-2.5 py-2 bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-white text-xs font-semibold rounded-lg flex items-center justify-between gap-2 transition-colors cursor-pointer text-left">
+                    <span class="truncate">
+                        {{ $isAllEventsMode ? 'Semua Event (Keseluruhan)' : ($currentSidebarEvent?->title ?? 'Pilih Event') }}
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+
+                <div id="sidebarEventMenu" class="hidden absolute left-3.5 right-3.5 top-full mt-1.5 bg-slate-800 border border-slate-700 rounded-lg shadow-2xl z-50 p-1 space-y-0.5 max-h-64 overflow-y-auto">
+                    @foreach($sidebarEvents as $ev)
+                        @php $isEvActive = !$isAllEventsMode && $currentSidebarEvent && $currentSidebarEvent->id === $ev->id; @endphp
+                        <button type="button" onclick="selectSidebarEvent('{{ $ev->id }}')" class="w-full text-left px-2.5 py-2 rounded-md text-xs transition-colors cursor-pointer flex items-start justify-between gap-2 {{ $isEvActive ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-slate-700/80' }}">
+                            <div class="min-w-0">
+                                <span class="font-semibold block leading-snug line-clamp-2">{{ $ev->title }}</span>
+                                <span class="text-[10px] {{ $isEvActive ? 'text-blue-100' : 'text-slate-400' }} block mt-0.5">{{ $ev->date ?: 'Jadwal belum diatur' }}</span>
+                            </div>
+                            @if($isEvActive)
+                                <svg class="w-3.5 h-3.5 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            @endif
+                        </button>
+                    @endforeach
+
+                    @if(auth()->user()?->isSuperAdmin() ?? true)
+                        <div class="border-t border-slate-700/80 my-1"></div>
+                        <button type="button" onclick="selectSidebarEvent('all')" class="w-full text-left px-2.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer flex items-center justify-between gap-2 {{ $isAllEventsMode ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-700/80' }}">
+                            <span>Semua Event (Pantau Keseluruhan)</span>
+                            @if($isAllEventsMode)
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            @endif
+                        </button>
+                    @endif
+                </div>
             </div>
+
+            <script>
+                window.toggleSidebarEventMenu = function(e) {
+                    e.stopPropagation();
+                    document.getElementById('sidebarEventMenu').classList.toggle('hidden');
+                };
+                window.selectSidebarEvent = function(val) {
+                    document.getElementById('sidebarSwitchEventInput').value = val;
+                    document.getElementById('sidebarSwitchEventForm').submit();
+                };
+                document.addEventListener('click', function(e) {
+                    const container = document.getElementById('sidebarEventSwitcherContainer');
+                    const menu = document.getElementById('sidebarEventMenu');
+                    if (container && menu && !container.contains(e.target)) {
+                        menu.classList.add('hidden');
+                    }
+                });
+            </script>
 
             <!-- Navigation Links -->
             <div class="p-3.5 space-y-4 overflow-y-auto max-h-[calc(100vh-250px)]">
