@@ -289,9 +289,20 @@
                     </div>
                 </div>
 
-                <!-- Helper Variabel Cepat -->
+                <!-- Template Pesan Tersimpan -->
+                @include('admin.partials.saved-template-bar', [
+                    'type' => 'reminder',
+                    'textareaId' => 'reminderTextArea',
+                    'onUpdateCallback' => 'onMessageInput',
+                    'savedTemplates' => $savedTemplates ?? [],
+                ])
+
+                <!-- Helper Variabel Cepat (Collapsible) -->
                 <div>
-                    <span class="text-[11px] font-semibold text-slate-600 block mb-1.5">Sisipkan variabel ke kursor:</span>
+                    <button type="button" onclick="document.getElementById('reminderVarChips').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer flex items-center gap-1">
+                        <span>Sisipkan Variabel Otomatis +</span>
+                    </button>
+                    <div id="reminderVarChips" class="hidden mt-2">
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="insertVar('{nama}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-mono font-bold rounded-lg cursor-pointer transition-all">
                             {nama}
@@ -321,15 +332,8 @@
                             {link_flyer}
                         </button>
                     </div>
+                    </div>
                 </div>
-
-                <!-- Template Pesan Tersimpan & Upload Lampiran -->
-                @include('admin.partials.saved-template-bar', [
-                    'type' => 'reminder',
-                    'textareaId' => 'reminderTextArea',
-                    'onUpdateCallback' => 'onMessageInput',
-                    'savedTemplates' => $savedTemplates ?? [],
-                ])
 
                 <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] text-slate-600 font-medium">Sisipkan Link Lampiran (Event Deck / Perubahan Rundown):</span>
