@@ -255,9 +255,20 @@
                     </div>
                 </div>
 
-                <!-- Helper Variabel Cepat -->
+                <!-- Template Pesan Tersimpan -->
+                @include('admin.partials.saved-template-bar', [
+                    'type' => 'invitation',
+                    'textareaId' => 'invitationTextArea',
+                    'onUpdateCallback' => 'updateInvitationText',
+                    'savedTemplates' => $savedTemplates ?? [],
+                ])
+
+                <!-- Helper Variabel Cepat (Collapsible) -->
                 <div>
-                    <span class="text-[11px] font-semibold text-slate-600 block mb-1.5">Sisipkan variabel ke kursor:</span>
+                    <button type="button" onclick="document.getElementById('invVarChips').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer flex items-center gap-1">
+                        <span>Sisipkan Variabel Otomatis +</span>
+                    </button>
+                    <div id="invVarChips" class="hidden mt-2">
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="insertVar('{nama}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono font-bold rounded-lg border border-slate-200 cursor-pointer transition-all">
                             {nama}
@@ -287,6 +298,7 @@
                             {link_flyer}
                         </button>
                     </div>
+                    </div>
                 </div>
 
                 <!-- Textarea Pesan -->
@@ -311,24 +323,9 @@
                     </div>
                 </div>
 
-                <!-- Input Opsional Twilio Content SID (Quick Reply / CTA) -->
-                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label for="contentSidInput" class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                            Twilio Content SID (Undangan Acara)
-                        </label>
-                        <span class="text-[10px] text-slate-400">Opsional untuk Meta Approved Template</span>
-                    </div>
-                    <input 
-                        type="text" 
-                        id="contentSidInput" 
-                        value="{{ $contentSidInvitation ?? '' }}" 
-                        placeholder="Contoh: HX55189df5..." 
-                        class="input-3d w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600"
-                    >
-                    <p class="text-[10px] text-slate-500 leading-normal">
-                        Jika diisi, pengiriman via Twilio akan menggunakan template resmi interaktif Meta. Jika kosong, sistem otomatis mengirim pesan teks lengkap di atas beserta lampiran gambar.
-                    </p>
+                <!-- Input Opsional Twilio Content SID (Disembunyikan dari UI client, dikelola di WA Settings) -->
+                <div class="hidden">
+                    <input type="text" id="contentSidInput" value="{{ $contentSidInvitation ?? '' }}">
                 </div>
 
                 <!-- Action Buttons: 3 Opsi Pengiriman -->
@@ -367,7 +364,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
-                        <span>Kirim via Twilio API</span>
+                        <span>Kirim WhatsApp</span>
                     </button>
 
                 </div>
@@ -526,7 +523,7 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
-                        <span>Blast Twilio ke (<span id="bulkCountNum">0</span>) Terpilih</span>
+                        <span>Kirim WhatsApp (<span id="bulkCountNum">0</span>)</span>
                     </button>
                 </div>
 

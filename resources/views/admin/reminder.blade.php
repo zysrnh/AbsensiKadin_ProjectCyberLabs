@@ -323,23 +323,20 @@
                     </div>
                 </div>
 
-                <!-- Preset Pesan Lokal & Upload Attachment -->
-                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Preset Pesan &amp; Lampiran</span>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <button type="button" onclick="applyReminderPreset('id')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 cursor-pointer">Reminder (ID)</button>
-                            <button type="button" onclick="applyReminderPreset('en')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 cursor-pointer">Reminder (EN)</button>
-                            <button type="button" onclick="applyReminderPreset('empty')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg text-[11px] font-semibold text-amber-800 cursor-pointer">Kosongkan (Tulis Bebas)</button>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
-                        <span class="text-[11px] text-slate-500">Sisipkan Link Attachment (Event Deck / Perubahan Rundown):</span>
-                        <label class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold cursor-pointer">
-                            <span>+ Upload Attachment</span>
-                            <input type="file" id="reminderAttachmentInput" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadReminderAttachment(this)">
-                        </label>
-                    </div>
+                <!-- Template Pesan Tersimpan & Upload Lampiran -->
+                @include('admin.partials.saved-template-bar', [
+                    'type' => 'reminder',
+                    'textareaId' => 'reminderTextArea',
+                    'onUpdateCallback' => 'onMessageInput',
+                    'savedTemplates' => $savedTemplates ?? [],
+                ])
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-600 font-medium">Sisipkan Link Lampiran (Event Deck / Perubahan Rundown):</span>
+                    <label class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition-all active:scale-95">
+                        <span>+ Upload Attachment</span>
+                        <input type="file" id="reminderAttachmentInput" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadReminderAttachment(this)">
+                    </label>
                 </div>
 
                 <!-- Textarea Pesan -->
@@ -364,33 +361,21 @@
                     </div>
                 </div>
 
-                <!-- Pilihan Template Tombol Twilio (Opsional: Tanpa Button / Multi-Bahasa) -->
-                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <label for="reminderButtonTemplateSelect" class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                            Pilihan Tombol Konfirmasi (WhatsApp Button)
-                        </label>
-                        <a href="{{ route('admin.wa-settings') }}" class="text-[10px] font-semibold text-blue-600 hover:underline">Kelola Content SID</a>
-                    </div>
+                <!-- Pilihan Tombol Konfirmasi WhatsApp (Sederhana untuk Client) -->
+                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <label for="reminderButtonTemplateSelect" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                        Tombol Konfirmasi di WhatsApp (Opsional)
+                    </label>
                     <select id="reminderButtonTemplateSelect" onchange="onReminderButtonTemplateChange(this)" class="input-3d w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 cursor-pointer">
                         @foreach($buttonTemplates ?? [] as $tpl)
                             <option value="{{ ($tpl['key'] ?? '') === 'none' ? 'none' : ($tpl['content_sid'] ?: ($tpl['key'] ?? '')) }}"
                                 data-has-buttons="{{ !empty($tpl['has_buttons']) ? '1' : '0' }}"
                                 {{ (($tpl['content_sid'] ?? '') === $contentSidReminder && !empty($contentSidReminder)) ? 'selected' : '' }}>
-                                {{ $tpl['label'] ?? 'Template' }} {{ empty($tpl['content_sid']) && ($tpl['key'] ?? '') !== 'none' ? '(SID belum diisi - pakai teks)' : '' }}
+                                {{ $tpl['label'] ?? 'Template' }}
                             </option>
                         @endforeach
                     </select>
-                    <input 
-                        type="text" 
-                        id="contentSidInput" 
-                        value="{{ $contentSidReminder }}" 
-                        placeholder="Contoh: HX9b3e1c2d4f8a... (atau 'none' untuk tanpa button)" 
-                        class="input-3d w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600"
-                    >
-                    <p class="text-[10px] text-slate-500 leading-normal">
-                        Jika diisi, pengiriman via Twilio akan memunculkan tombol interaktif resmi di WhatsApp. Jika kosong, sistem otomatis mengirim pesan teks lengkap dengan tautan konfirmasi 1-klik beserta lampiran flyer.
-                    </p>
+                    <input type="hidden" id="contentSidInput" value="{{ $contentSidReminder }}">
                 </div>
 
                 <!-- Action Buttons: Salin, WA Web, Twilio -->
@@ -429,7 +414,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
-                        <span>Kirim via Twilio API</span>
+                        <span>Kirim WhatsApp</span>
                     </button>
 
                 </div>
@@ -457,7 +442,7 @@
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                 </svg>
                             </div>
-                            <span class="text-[10px] text-slate-300 block">Akun Resmi Official</span>
+                            <span class="text-[10px] text-slate-300 block">Official Business Account</span>
                         </div>
                     </div>
 
@@ -506,17 +491,9 @@
 
             </div>
 
-            <!-- Box URL Webhook Twilio untuk Otomasi -->
-            <div class="card-3d p-4 text-xs space-y-2">
-                <span class="font-bold text-slate-900 block text-[11px] uppercase tracking-wider">
-                    🔗 Webhook Twilio Incoming Message
-                </span>
-                <p class="text-slate-500 text-[11px]">
-                    Pasang URL berikut di Twilio Console (menu <em>Phone Numbers / WhatsApp Senders ➔ When a message comes in</em>) agar balasan tamu otomatis tercatat:
-                </p>
-                <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px] text-slate-800 break-all select-all">
-                    {{ url('/twilio/webhook') }}
-                </div>
+            <!-- Box URL Webhook Twilio disembunyikan dari UI client -->
+            <div class="hidden">
+                {{ url('/twilio/webhook') }}
             </div>
 
         </div>
@@ -575,7 +552,7 @@
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
-                <span>Blast Reminder Twilio ke (<span id="bulkCountNum">0</span>) Peserta</span>
+                <span>Kirim WhatsApp ke (<span id="bulkCountNum">0</span>) Peserta</span>
             </button>
         </div>
 

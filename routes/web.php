@@ -87,8 +87,10 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/reminder/send-single', [WaSettingController::class, 'sendSingleReminder'])->name('admin.reminder.send-single');
     Route::post('/reminder/send-bulk', [WaSettingController::class, 'sendBulkReminder'])->name('admin.reminder.send-bulk');
 
-    // Upload Flyer WhatsApp AJAX
+    // Upload Flyer WhatsApp AJAX & Saved Message Templates
     Route::post('/wa/upload-flyer', [WaSettingController::class, 'uploadFlyer'])->name('admin.wa.upload-flyer');
+    Route::post('/wa/saved-templates', [WaSettingController::class, 'saveCustomMessageTemplate'])->name('admin.wa.saved-templates.save');
+    Route::delete('/wa/saved-templates', [WaSettingController::class, 'deleteCustomMessageTemplate'])->name('admin.wa.saved-templates.delete');
 
     // Pengaturan Acara (Multi-Event)
     Route::get('/event-settings', [EventSettingController::class, 'index'])->name('admin.event-settings');

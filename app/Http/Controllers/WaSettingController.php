@@ -242,22 +242,130 @@ class WaSettingController extends Controller
     }
 
     /**
+     * Ambil daftar preset & saved templates per kategori (invitation | ticket | reminder)
+     */
+    private function getSavedMessageTemplates(string $type): array
+    {
+        $presets = match ($type) {
+            'invitation' => [
+                [
+                    'id' => 'preset_en',
+                    'name' => 'English — Executive Invitation (Default)',
+                    'is_preset' => true,
+                    'content' => "Dear *{nama}*,\n\nYou are cordially invited to attend:\n\n📌 *{nama_acara}*\n📅 Date: {tanggal}\n⏰ Time: {waktu}\n📍 Venue: {venue}\n👔 Dress Code: {dresscode}\n\nDue to limited seating, please confirm your registration via the link below:\n🔗 {link_form}\n\n⏳ Registration Deadline: {batas_waktu}\n\nWarm regards,\n*Organizing Committee*",
+                ],
+                [
+                    'id' => 'preset_id',
+                    'name' => 'Indonesia — Undangan Resmi',
+                    'is_preset' => true,
+                    'content' => "Yth. Bapak/Ibu *{nama}*,\n\nDengan hormat kami mengundang Anda untuk hadir pada kegiatan:\n\n📌 *{nama_acara}*\n📅 Tanggal: {tanggal}\n⏰ Waktu: {waktu}\n📍 Tempat: {venue}\n👔 Dresscode: {dresscode}\n\nMohon kesediaan Bapak/Ibu untuk melakukan registrasi melalui tautan berikut:\n🔗 {link_form}\n\n⏳ Batas Akhir: {batas_waktu}\n\nSalam hormat,\n*Panitia Penyelenggara*",
+                ],
+            ],
+            'ticket' => [
+                [
+                    'id' => 'preset_en',
+                    'name' => 'English — Official QR E-Ticket (Default)',
+                    'is_preset' => true,
+                    'content' => "Dear *{nama}*,\n\nThank you for confirming your attendance. Here is your official QR E-Ticket:\n\n🔗 {link_tiket}\n\nTicket Code: *{kode_tiket}*\nCompany: {instansi}\nRole: {jabatan}\n\nPlease present this QR Code at the registration desk upon arrival.\n\nWarm regards,\n*Organizing Committee*",
+                ],
+                [
+                    'id' => 'preset_id',
+                    'name' => 'Indonesia — Tiket QR Resmi',
+                    'is_preset' => true,
+                    'content' => "Halo Bapak/Ibu *{nama}*,\n\nBerikut adalah tiket presensi QR Code resmi Anda:\n\n🔗 {link_tiket}\n\nKode Tiket: *{kode_tiket}*\nInstansi: {instansi}\nJabatan: {jabatan}\n\nSilakan tunjukkan QR Code kepada petugas saat tiba di lokasi acara.\n\nSalam hangat,\n*Panitia Penyelenggara*",
+                ],
+            ],
+            default => [
+                [
+                    'id' => 'preset_en',
+                    'name' => 'English — Event Reminder (Default)',
+                    'is_preset' => true,
+                    'content' => "Dear *{nama}*,\n\nThis is a friendly reminder for *{nama_acara}*:\n📅 Date: {tanggal}\n⏰ Time: {waktu}\n📍 Venue: {venue}\n👔 Dress Code: {dresscode}\n\nYour E-Ticket QR:\n🔗 {link_tiket}\n\nPlease confirm your attendance:\n✅ Attending: {link_konfirmasi_hadir}\n❌ Unable to Attend: {link_konfirmasi_batal}\n\nWarm regards,\n*Organizing Committee*",
+                ],
+                [
+                    'id' => 'preset_id',
+                    'name' => 'Indonesia — Pengingat Acara',
+                    'is_preset' => true,
+                    'content' => "Halo Bapak/Ibu *{nama}*,\n\nMengingatkan kembali bahwa acara *{nama_acara}* akan berlangsung pada:\n📅 Tanggal: {tanggal}\n⏰ Waktu: {waktu}\n📍 Tempat: {venue}\n👔 Dresscode: {dresscode}\n\nTiket QR Anda:\n🔗 {link_tiket}\n\nKonfirmasi kehadiran:\n✅ Hadir: {link_konfirmasi_hadir}\n❌ Berhalangan: {link_konfirmasi_batal}\n\nTerima kasih,\n*Panitia Penyelenggara*",
+                ],
+            ],
+        };
+
+        $rawCustom = Setting::get("wa_saved_templates_{$type}", '[]');
+        $custom = json_decode($rawCustom, true);
+        if (!is_array($custom)) {
+            $custom = [];
+        }
+
+        return array_merge($presets, $custom);
+    }
+
+    /**
+     * Simpan template pesan custom baru (AJAX)
+     */
+    public function saveCustomMessageTemplate(Request $request)
+    {
+        $validated = $request->validate([
+            'type' => 'required|in:invitation,ticket,reminder',
+            'name' => 'required|string|max:120',
+            'content' => 'required|string',
+        ]);
+
+        $key = "wa_saved_templates_{$validated['type']}";
+        $existing = json_decode(Setting::get($key, '[]'), true);
+        if (!is_array($existing)) {
+            $existing = [];
+        }
+
+        $newItem = [
+            'id' => 'custom_' . uniqid(),
+            'name' => trim($validated['name']),
+            'is_preset' => false,
+            'content' => $validated['content'],
+        ];
+
+        $existing[] = $newItem;
+        Setting::set($key, json_encode($existing));
+
+        return response()->json([
+            'success' => true,
+            'template' => $newItem,
+            'message' => "Template \"{$newItem['name']}\" berhasil disimpan.",
+        ]);
+    }
+
+    /**
+     * Hapus template pesan custom (AJAX)
+     */
+    public function deleteCustomMessageTemplate(Request $request)
+    {
+        $validated = $request->validate([
+            'type' => 'required|in:invitation,ticket,reminder',
+            'id' => 'required|string',
+        ]);
+
+        $key = "wa_saved_templates_{$validated['type']}";
+        $existing = json_decode(Setting::get($key, '[]'), true);
+        if (!is_array($existing)) {
+            $existing = [];
+        }
+
+        $filtered = array_values(array_filter($existing, fn ($item) => ($item['id'] ?? '') !== $validated['id']));
+        Setting::set($key, json_encode($filtered));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template berhasil dihapus.',
+        ]);
+    }
+
+    /**
      * Tampilkan halaman khusus pembuatan & pengiriman undangan pendaftaran
      */
     public function invitationPage()
     {
-        $defaultInvitationTemplate = "Yth. Bapak/Ibu *{nama}*,\n\n"
-            . "Wonderful dengan hormat mengundang Anda untuk hadir pada kegiatan eksklusif:\n\n"
-            . "📌 *{nama_acara}*\n"
-            . "📅 Tanggal: {tanggal}\n"
-            . "⏰ Waktu: {waktu}\n"
-            . "📍 Tempat: {venue}\n"
-            . "👔 Dresscode: {dresscode}\n\n"
-            . "Mengingat kuota tempat terbatas, mohon kesediaan Bapak/Ibu untuk mengisi formulir kehadiran melalui tautan resmi berikut:\n"
-            . "🔗 {link_form}\n\n"
-            . "⏳ Batas Akhir Konfirmasi: {batas_waktu}\n\n"
-            . "Terima kasih atas perhatian dan kerja sama Bapak/Ibu.\n\n"
-            . "Salam hormat,\n*Panitia Wonderful 2026*";
+        $savedTemplates = $this->getSavedMessageTemplates('invitation');
+        $defaultInvitationTemplate = $savedTemplates[0]['content'];
 
         $invitationTemplate = Setting::get('wa_invitation_template', $defaultInvitationTemplate);
         $invitationTemplate = str_replace([
@@ -323,6 +431,7 @@ class WaSettingController extends Controller
 
         return view('admin.invitation', compact(
             'invitationTemplate', 
+            'savedTemplates',
             'eventSettings', 
             'participants', 
             'invitationGuests',
@@ -873,15 +982,8 @@ class WaSettingController extends Controller
      */
     public function ticketPage()
     {
-        $defaultTemplate = "Halo Bapak/Ibu *{nama}*,\n\n"
-            . "Terima kasih telah melakukan registrasi kegiatan Wonderful 2026.\n\n"
-            . "Berikut adalah tiket presensi QR Code Anda:\n"
-            . "🔗 {link_tiket}\n\n"
-            . "Kode Tiket: *{kode_tiket}*\n"
-            . "Instansi: {instansi}\n"
-            . "Jabatan: {jabatan}\n\n"
-            . "Silakan tunjukkan QR Code pada gambar/tautan terlampir kepada petugas saat tiba di lokasi acara.\n\n"
-            . "Salam hangat,\n*Panitia Wonderful 2026*";
+        $savedTemplates = $this->getSavedMessageTemplates('ticket');
+        $defaultTemplate = $savedTemplates[0]['content'];
 
         $template = Setting::get('wa_template', $defaultTemplate);
         $template = str_replace([
@@ -926,7 +1028,7 @@ class WaSettingController extends Controller
         $eventFlyer = Setting::get('event_flyer', '');
         $eventFlyerUrl = !empty($eventFlyer) ? asset($eventFlyer) : '';
 
-        return view('admin.tickets', compact('template', 'participants', 'sample', 'eventFlyer', 'eventFlyerUrl'));
+        return view('admin.tickets', compact('template', 'savedTemplates', 'participants', 'sample', 'eventFlyer', 'eventFlyerUrl'));
     }
 
     /**
@@ -1036,17 +1138,8 @@ class WaSettingController extends Controller
      */
     public function reminderPage()
     {
-        $defaultReminderTemplate = "Halo Bapak/Ibu *{nama}*,\n\n"
-            . "Mengingatkan kembali bahwa agenda penting *{nama_acara}* akan berlangsung pada:\n"
-            . "📅 Hari/Tgl: {tanggal}\n"
-            . "⏰ Waktu: {waktu}\n"
-            . "📍 Tempat: {venue}\n"
-            . "👔 Dresscode: {dresscode}\n\n"
-            . "Tiket QR Presensi Anda:\n🔗 {link_tiket}\n\n"
-            . "Mohon konfirmasi kesediaan kehadiran Bapak/Ibu melalui tautan berikut:\n"
-            . "✅ *Pasti Hadir:* {link_konfirmasi_hadir}\n"
-            . "❌ *Berhalangan:* {link_konfirmasi_batal}\n\n"
-            . "Terima kasih atas kerja samanya.\n*Panitia Wonderful 2026*";
+        $savedTemplates = $this->getSavedMessageTemplates('reminder');
+        $defaultReminderTemplate = $savedTemplates[0]['content'];
 
         $reminderTemplate = Setting::get('wa_reminder_template', $defaultReminderTemplate);
         $reminderTemplate = str_replace([
@@ -1106,6 +1199,7 @@ class WaSettingController extends Controller
 
         return view('admin.reminder', compact(
             'reminderTemplate',
+            'savedTemplates',
             'contentSidReminder',
             'participants',
             'eventSettings',

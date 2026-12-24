@@ -217,9 +217,20 @@
                     </div>
                 </div>
 
-                <!-- Helper Variabel Cepat -->
+                <!-- Template Pesan Tersimpan -->
+                @include('admin.partials.saved-template-bar', [
+                    'type' => 'ticket',
+                    'textareaId' => 'ticketTextArea',
+                    'onUpdateCallback' => 'updateTicketMessage',
+                    'savedTemplates' => $savedTemplates ?? [],
+                ])
+
+                <!-- Helper Variabel Cepat (Collapsible) -->
                 <div>
-                    <span class="text-[11px] font-semibold text-slate-600 block mb-1.5">Sisipkan variabel ke kursor:</span>
+                    <button type="button" onclick="document.getElementById('ticketVarChips').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer flex items-center gap-1">
+                        <span>Sisipkan Variabel Otomatis +</span>
+                    </button>
+                    <div id="ticketVarChips" class="hidden mt-2">
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="insertTicketVar('{nama}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono font-bold rounded-lg border border-slate-200 cursor-pointer transition-all">
                             {nama}
@@ -239,6 +250,7 @@
                         <button type="button" onclick="insertTicketVar('{link_flyer}')" class="px-2.5 py-1 bg-violet-50 hover:bg-violet-100 text-violet-800 text-[11px] font-mono font-bold rounded-lg border border-violet-200 cursor-pointer transition-all">
                             {link_flyer}
                         </button>
+                    </div>
                     </div>
                 </div>
 
@@ -300,7 +312,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
-                        <span>Kirim via Twilio API</span>
+                        <span>Kirim WhatsApp</span>
                     </button>
 
                 </div>
