@@ -25,6 +25,7 @@ class Event extends Model
         'description',
         'flyer',
         'flyer_fit',
+        'event_deck_path',
         'display_welcome_text',
         'display_event_title',
         'display_instruction_text',

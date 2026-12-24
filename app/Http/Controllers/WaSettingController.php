@@ -783,7 +783,10 @@ class WaSettingController extends Controller
         ], $template);
 
         $activeEvent = Event::currentAdminEvent();
-        $participants = Participant::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
+        $participants = Participant::where('approval_status', 'approved')
+            ->when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))
+            ->latest()
+            ->get();
 
         // Sample peserta untuk live preview di samping kanan
         $sample = $participants->first() ?? new Participant([
@@ -948,7 +951,10 @@ class WaSettingController extends Controller
 
         $contentSidReminder = Setting::get('twilio_reminder_template_id', '');
         $activeEvent = Event::currentAdminEvent();
-        $participants = Participant::when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))->latest()->get();
+        $participants = Participant::where('approval_status', 'approved')
+            ->when($activeEvent, fn ($q) => $q->where('event_id', $activeEvent->id))
+            ->latest()
+            ->get();
 
         $eventFlyer = Setting::get('event_flyer', '');
         $eventFlyerUrl = !empty($eventFlyer) ? asset($eventFlyer) : '';

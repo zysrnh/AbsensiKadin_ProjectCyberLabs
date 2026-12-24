@@ -323,4 +323,33 @@ class TwilioService
             ];
         }
     }
+
+    /**
+     * Kirim pesan WhatsApp konfirmasi Approval (beserta link Event Deck) atau Penolakan.
+     */
+    public static function sendApprovalStatusMessage(Participant $participant, string $statusType, ?string $reason = null): array
+    {
+        $event = $participant->event;
+        $eventTitle = $event?->title ?? 'Wonderful 2026';
+
+        if ($statusType === 'approved') {
+            $deckUrl = ($event && !empty($event->event_deck_path)) ? asset($event->event_deck_path) : null;
+            $message = "Halo Bapak/Ibu *{$participant->name}*,\n\n"
+                . "Selamat! Pendaftaran Anda untuk acara *{$eventTitle}* telah *DISETUJUI*.\n\n"
+                . "Tanggal: " . ($event?->date ?: '-') . "\n"
+                . "Waktu: " . ($event?->time ?: '-') . "\n"
+                . "Lokasi: " . ($event?->venue_name ?: '-') . "\n\n"
+                . "Tiket QR Presensi Anda:\n🔗 " . route('participants.card', $participant->qr_token) . "\n"
+                . ($deckUrl ? "\nEvent Deck:\n📄 {$deckUrl}\n" : '')
+                . "\nSampai jumpa di lokasi acara.\n*Panitia {$eventTitle}*";
+        } else {
+            $message = "Halo Bapak/Ibu *{$participant->name}*,\n\n"
+                . "Terima kasih atas ketertarikan Anda pada acara *{$eventTitle}*.\n\n"
+                . "Mohon maaf, saat ini pendaftaran Anda *belum dapat kami setujui* karena keterbatasan kuota / kriteria peserta."
+                . (!empty($reason) ? "\nCatatan: {$reason}" : '')
+                . "\n\nTerima kasih atas pengertiannya.\n*Panitia {$eventTitle}*";
+        }
+
+        return self::executeTwilioRequest($participant->phone, $message);
+    }
 }

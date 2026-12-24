@@ -269,6 +269,17 @@ class ParticipantController extends Controller
             ], 404);
         }
 
+        if (($participant->approval_status ?? 'pending') !== 'approved') {
+            $statusMsg = $participant->approval_status === 'rejected'
+                ? 'pendaftaran peserta ini berstatus Ditolak (Rejected).'
+                : 'pendaftaran peserta ini masih Menunggu Persetujuan (Pending).';
+            return response()->json([
+                'success' => false,
+                'message' => "Check-in ditolak: {$statusMsg}",
+                'participant' => $participant,
+            ], 403);
+        }
+
         if ($participant->status === 'attended') {
             $waktuFormatted = $participant->attended_at 
                 ? $participant->attended_at->timezone('Asia/Jakarta')->translatedFormat('H:i:s, d M Y') . ' WIB'

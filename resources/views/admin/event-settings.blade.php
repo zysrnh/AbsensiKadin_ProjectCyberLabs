@@ -337,6 +337,30 @@
                         </div>
                     </div>
 
+                    <!-- Event Deck (PDF / PPTX) untuk Lampiran Email Approval -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <label for="event_deck_file" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                                    Event Deck (PDF / PPTX)
+                                </label>
+                                <p class="text-[11px] text-slate-400">Otomatis dilampirkan saat peserta disetujui (Approved).</p>
+                            </div>
+                            @if(!empty($settings['event_deck_path']))
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ asset($settings['event_deck_path']) }}" target="_blank" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-bold text-blue-600 hover:bg-blue-50">
+                                        Lihat Deck
+                                    </a>
+                                    <label class="inline-flex items-center gap-1 text-[11px] text-rose-600 font-semibold cursor-pointer">
+                                        <input type="checkbox" name="remove_event_deck" value="1" class="rounded border-slate-300 text-rose-600">
+                                        Hapus
+                                    </label>
+                                </div>
+                            @endif
+                        </div>
+                        <input type="file" name="event_deck_file" id="event_deck_file" accept=".pdf,.ppt,.pptx" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-white file:text-slate-700 hover:file:bg-slate-100 cursor-pointer">
+                    </div>
+
                     <div>
                         <label for="event_description" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
                             Deskripsi / Tentang Acara

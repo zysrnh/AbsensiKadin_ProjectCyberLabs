@@ -264,13 +264,19 @@
                 </div>
             </div>
 
-            <!-- Filter Industri -->
-            <div class="sm:col-span-2 relative">
-                <select name="industry" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-3.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
+            <!-- Filter Industri & Seleksi -->
+            <div class="sm:col-span-2 grid grid-cols-2 gap-1.5">
+                <select name="industry" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-2.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
                     <option value="">Semua Industri</option>
                     @foreach($industries ?? [] as $ind)
                         <option value="{{ $ind }}" {{ request('industry') === $ind ? 'selected' : '' }}>{{ $ind }}</option>
                     @endforeach
+                </select>
+                <select name="approval_status" onchange="document.getElementById('filter-search-form').submit()" class="input-3d w-full px-2.5 py-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-slate-300 focus:border-slate-900 text-xs text-slate-800 rounded-xl font-medium cursor-pointer shadow-2xs">
+                    <option value="">Semua Seleksi</option>
+                    <option value="pending" {{ request('approval_status') === 'pending' ? 'selected' : '' }}>Pending ({{ $stats['pending_approval'] ?? 0 }})</option>
+                    <option value="approved" {{ request('approval_status') === 'approved' ? 'selected' : '' }}>Approved ({{ $stats['approved'] ?? 0 }})</option>
+                    <option value="rejected" {{ request('approval_status') === 'rejected' ? 'selected' : '' }}>Rejected ({{ $stats['rejected'] ?? 0 }})</option>
                 </select>
             </div>
 
@@ -282,7 +288,7 @@
                 >
                     <span data-i18n="btn_search">Cari</span>
                 </button>
-                @if(request('search') || request('status') || request('rsvp') || request('date') || request('industry'))
+                @if(request('search') || request('status') || request('rsvp') || request('date') || request('industry') || request('approval_status'))
                     <a href="{{ route('admin.dashboard') }}" class="btn-3d-white p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center justify-center shrink-0" title="Reset filter">
                         ✕
                     </a>
@@ -301,6 +307,13 @@
                 <span id="bulkSelectedText" class="text-xs font-bold font-mono">0 peserta dipilih</span>
             </div>
             <div class="flex items-center gap-2">
+                <button 
+                    type="button" 
+                    onclick="confirmBulkApprove()" 
+                    class="btn-3d-blue px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl border border-emerald-600 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                    <span>Approve Terpilih</span>
+                </button>
                 <button 
                     type="button" 
                     onclick="confirmBulkDelete()" 
@@ -437,6 +450,17 @@
                                         <span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block ring-2 ring-slate-100" title="RSVP: Menunggu Respon"></span>
                                     @endif
                                 </div>
+
+                                <!-- Status Seleksi (Approval) -->
+                                <div>
+                                    @if(($item->approval_status ?? 'pending') === 'approved')
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Approved</span>
+                                    @elseif(($item->approval_status ?? 'pending') === 'rejected')
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Rejected</span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>
+                                    @endif
+                                </div>
                             </div>
                         </td>
 
@@ -460,6 +484,20 @@
                                     id="action-dropdown-{{ $item->id }}" 
                                     class="row-dropdown-menu hidden absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1 text-xs text-slate-700 divide-y divide-slate-100 text-left"
                                 >
+                                    <!-- Aksi Seleksi Approval -->
+                                    <div class="py-1">
+                                        @if(($item->approval_status ?? 'pending') !== 'approved')
+                                            <button type="button" onclick="handleApprovalAction('{{ route('admin.participants.approve', $item) }}', '{{ addslashes($item->name) }}', 'approve')" class="w-full text-left flex items-center gap-2 px-3 py-1.5 hover:bg-emerald-50 text-emerald-700 font-semibold cursor-pointer">
+                                                <span>✓ Approve &amp; Kirim Deck</span>
+                                            </button>
+                                        @endif
+                                        @if(($item->approval_status ?? 'pending') !== 'rejected')
+                                            <button type="button" onclick="handleApprovalAction('{{ route('admin.participants.reject', $item) }}', '{{ addslashes($item->name) }}', 'reject')" class="w-full text-left flex items-center gap-2 px-3 py-1.5 hover:bg-rose-50 text-rose-600 font-semibold cursor-pointer">
+                                                <span>✕ Tolak (Reject)</span>
+                                            </button>
+                                        @endif
+                                    </div>
+
                                     <!-- Aksi Presensi Langsung di Dropdown -->
                                     <div id="attendance-action-container-{{ $item->id }}" class="py-1">
                                         @if($item->status === 'attended')
@@ -566,6 +604,78 @@
 
 </div>
 @include('admin.partials.excel-import-modal')
+
+<script>
+    window.handleApprovalAction = function(url, name, type) {
+        if (type === 'reject') {
+            Swal.fire({
+                title: 'Tolak Pendaftaran?',
+                text: `Kirim pemberitahuan penolakan ke ${name}?`,
+                input: 'text',
+                inputPlaceholder: 'Catatan/alasan penolakan (opsional)',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Tolak & Kirim Info',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc2626'
+            }).then(result => {
+                if (!result.isConfirmed) return;
+                submitApprovalFetch(url, { reason: result.value || '' });
+            });
+        } else {
+            Swal.fire({
+                title: 'Approve Peserta?',
+                text: `Setujui ${name} dan kirim konfirmasi + Event Deck?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Approve',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#059669'
+            }).then(result => {
+                if (!result.isConfirmed) return;
+                submitApprovalFetch(url, {});
+            });
+        }
+    };
+
+    function submitApprovalFetch(url, payload) {
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({ icon: 'success', title: 'Berhasil', text: data.message, timer: 1600, showConfirmButton: false })
+                    .then(() => location.reload());
+            } else {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: data.message || 'Terjadi kesalahan.' });
+            }
+        });
+    }
+
+    window.confirmBulkApprove = function() {
+        const ids = Array.from(document.querySelectorAll('.dashboard-guest-checkbox:checked')).map(cb => cb.value);
+        if (!ids.length) return;
+        Swal.fire({
+            title: `Approve ${ids.length} Peserta?`,
+            text: 'Peserta terpilih akan disetujui dan dikirimi konfirmasi + Event Deck.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Approve Semua',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#059669'
+        }).then(result => {
+            if (!result.isConfirmed) return;
+            submitApprovalFetch("{{ route('admin.participants.bulk-approve') }}", { ids });
+        });
+    };
+</script>
 @endsection
 
 @push('scripts')

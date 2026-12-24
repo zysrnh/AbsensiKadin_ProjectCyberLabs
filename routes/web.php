@@ -39,6 +39,9 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/switch-event', [EventSettingController::class, 'switchEvent'])->name('admin.switch-event');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::post('/participants/{participant}/toggle-checkin', [DashboardController::class, 'toggleCheckin'])->name('admin.participants.toggle');
+    Route::post('/participants/{participant}/approve', [DashboardController::class, 'approveParticipant'])->name('admin.participants.approve');
+    Route::post('/participants/{participant}/reject', [DashboardController::class, 'rejectParticipant'])->name('admin.participants.reject');
+    Route::post('/participants/bulk-approve', [DashboardController::class, 'bulkApprove'])->name('admin.participants.bulk-approve');
     Route::post('/participants/{participant}/twilio', [WaSettingController::class, 'blastTwilio'])->name('admin.participants.twilio');
     Route::delete('/participants/{participant}', [DashboardController::class, 'destroy'])->name('admin.participants.destroy');
     Route::post('/participants/bulk-delete', [DashboardController::class, 'bulkDestroy'])->name('admin.participants.bulk-destroy');

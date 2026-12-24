@@ -59,6 +59,7 @@ class EventSettingController extends Controller
             'event_description' => $activeEvent?->description ?? '',
             'event_flyer' => $activeEvent?->flyer ?? '',
             'event_flyer_fit' => $activeEvent?->flyer_fit ?? 'contain',
+            'event_deck_path' => $activeEvent?->event_deck_path ?? '',
             'display_welcome_text' => $activeEvent?->display_welcome_text ?? 'Selamat Datang di',
             'display_event_title' => $activeEvent?->display_event_title ?? 'Wonderful 2026',
             'display_instruction_text' => $activeEvent?->display_instruction_text ?? 'Silakan arahkan tiket QR Anda pada meja registrasi.',
@@ -132,6 +133,7 @@ class EventSettingController extends Controller
             'event_dresscode' => 'required|string|max:255',
             'event_description' => 'nullable|string|max:2000',
             'flyer_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,avif|max:10240',
+            'event_deck_file' => 'nullable|file|mimes:pdf,ppt,pptx|max:20480',
             'event_flyer_fit' => 'nullable|string|in:contain,cover',
             'display_welcome_text' => 'nullable|string|max:255',
             'display_event_title' => 'nullable|string|max:255',
@@ -158,6 +160,21 @@ class EventSettingController extends Controller
             $flyerPath = 'uploads/flyers/' . $filename;
         }
 
+        $deckPath = $event->event_deck_path;
+        if ($request->input('remove_event_deck') == '1') {
+            $deckPath = null;
+        }
+        if ($request->hasFile('event_deck_file')) {
+            $deckFile = $request->file('event_deck_file');
+            $deckName = 'deck_' . $event->id . '_' . time() . '.' . $deckFile->getClientOriginalExtension();
+            $deckDir = public_path('uploads/decks');
+            if (!File::exists($deckDir)) {
+                File::makeDirectory($deckDir, 0755, true);
+            }
+            $deckFile->move($deckDir, $deckName);
+            $deckPath = 'uploads/decks/' . $deckName;
+        }
+
         $slugInput = trim((string) ($validated['event_slug'] ?? ''));
         $slug = $slugInput !== ''
             ? Event::generateUniqueSlug($slugInput, $event->id)
@@ -177,6 +194,7 @@ class EventSettingController extends Controller
             'description' => $validated['event_description'] ?? null,
             'flyer' => $flyerPath,
             'flyer_fit' => $request->input('event_flyer_fit', 'contain'),
+            'event_deck_path' => $deckPath,
             'display_welcome_text' => $validated['display_welcome_text'] ?? 'Selamat Datang di',
             'display_event_title' => $validated['display_event_title'] ?? $validated['event_title'],
             'display_instruction_text' => $validated['display_instruction_text'] ?? 'Silakan arahkan tiket QR Anda pada meja registrasi.',

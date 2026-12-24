@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ParticipantStatusMail;
 use App\Models\Event;
 use App\Models\Participant;
 use App\Models\Setting;
 use App\Services\ExcelExportService;
 use App\Services\ExcelImportService;
+use App\Services\TwilioService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -44,6 +48,11 @@ class DashboardController extends Controller
         // Filter Status Kehadiran
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        // Filter Status Seleksi (Approval)
+        if ($request->filled('approval_status')) {
+            $query->where('approval_status', $request->approval_status);
         }
 
         // Filter Industri
@@ -85,6 +94,10 @@ class DashboardController extends Controller
             $q->whereNull('rsvp_status')->orWhere('rsvp_status', 'pending');
         })->count();
 
+        $pendingApproval = (clone $baseStatsQuery)->where('approval_status', 'pending')->count();
+        $approvedCount = (clone $baseStatsQuery)->where('approval_status', 'approved')->count();
+        $rejectedCount = (clone $baseStatsQuery)->where('approval_status', 'rejected')->count();
+
         $stats = [
             'total' => $total,
             'attended' => $attended,
@@ -94,6 +107,9 @@ class DashboardController extends Controller
             'rsvp_attending' => $rsvpAttending,
             'rsvp_declined' => $rsvpDeclined,
             'rsvp_pending' => $rsvpPending,
+            'pending_approval' => $pendingApproval,
+            'approved' => $approvedCount,
+            'rejected' => $rejectedCount,
         ];
 
         // 5 Absensi Terkini
@@ -145,6 +161,94 @@ class DashboardController extends Controller
         }
 
         return redirect()->back()->with('success', $msg);
+    }
+
+    /**
+     * Setujui (Approve) peserta + kirim konfirmasi & Event Deck via Email/WA
+     */
+    public function approveParticipant(Participant $participant)
+    {
+        $participant->update([
+            'approval_status' => 'approved',
+            'approved_at' => now(),
+            'rejection_reason' => null,
+        ]);
+
+        $this->dispatchApprovalNotification($participant->fresh('event'), 'approved');
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$participant->name} telah disetujui (Approved) dan notifikasi dikirim.",
+        ]);
+    }
+
+    /**
+     * Tolak (Reject) peserta + kirim pemberitahuan penolakan via Email/WA
+     */
+    public function rejectParticipant(Request $request, Participant $participant)
+    {
+        $reason = trim((string) $request->input('reason', ''));
+
+        $participant->update([
+            'approval_status' => 'rejected',
+            'approved_at' => null,
+            'rejection_reason' => $reason !== '' ? $reason : null,
+        ]);
+
+        $this->dispatchApprovalNotification($participant->fresh('event'), 'rejected', $reason);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Pendaftaran {$participant->name} telah ditolak dan pemberitahuan dikirim.",
+        ]);
+    }
+
+    /**
+     * Setujui banyak peserta terpilih sekaligus (Bulk Approve)
+     */
+    public function bulkApprove(Request $request)
+    {
+        $ids = array_filter((array) $request->input('ids', []));
+        if (empty($ids)) {
+            return response()->json(['success' => false, 'message' => 'Tidak ada peserta yang dipilih.'], 422);
+        }
+
+        $participants = Participant::with('event')->whereIn('id', $ids)->get();
+        foreach ($participants as $p) {
+            $p->update([
+                'approval_status' => 'approved',
+                'approved_at' => now(),
+                'rejection_reason' => null,
+            ]);
+            $this->dispatchApprovalNotification($p, 'approved');
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $participants->count() . ' peserta berhasil disetujui (Approved).',
+        ]);
+    }
+
+    /**
+     * Helper kirim notifikasi Approval/Rejection via Email & WhatsApp
+     */
+    private function dispatchApprovalNotification(Participant $participant, string $statusType, ?string $reason = null): void
+    {
+        if (!empty($participant->email)) {
+            try {
+                Mail::to($participant->email)->send(new ParticipantStatusMail($participant, $participant->event, $statusType, $reason));
+            } catch (\Throwable $e) {
+                Log::warning("Gagal kirim email {$statusType} ke {$participant->email}: " . $e->getMessage());
+            }
+        }
+
+        if (!empty($participant->phone) && $participant->phone !== '-') {
+            try {
+                TwilioService::sendApprovalStatusMessage($participant, $statusType, $reason);
+            } catch (\Throwable $e) {
+                Log::warning("Gagal kirim WA {$statusType} ke {$participant->phone}: " . $e->getMessage());
+            }
+        }
     }
 
     /**
@@ -441,6 +545,10 @@ class DashboardController extends Controller
             $query->where('status', $request->input('status'));
         }
 
+        if ($request->filled('approval_status')) {
+            $query->where('approval_status', $request->input('approval_status'));
+        }
+
         if ($request->filled('industry')) {
             $query->where('industry', $request->input('industry'));
         }
@@ -457,6 +565,7 @@ class DashboardController extends Controller
 
         $headers = [
             'No',
+            'Event',
             'Kode Tiket QR',
             'Nama Lengkap',
             'Email',
@@ -465,6 +574,7 @@ class DashboardController extends Controller
             'Jabatan',
             'Industri',
             'Sub-Industri',
+            'Status Seleksi',
             'Status Kehadiran',
             'Waktu Check-In',
             'Status RSVP',
@@ -479,9 +589,15 @@ class DashboardController extends Controller
                     'declined' => 'Berhalangan',
                     default => 'Menunggu Konfirmasi',
                 };
+                $approvalLabel = match($p->approval_status) {
+                    'approved' => 'Approved',
+                    'rejected' => 'Rejected',
+                    default => 'Pending',
+                };
 
                 yield [
                     $no++,
+                    $p->event?->title ?? '-',
                     $p->qr_token,
                     $p->name,
                     $p->email ?? '-',
@@ -490,6 +606,7 @@ class DashboardController extends Controller
                     $p->position,
                     $p->industry ?? '-',
                     $p->sub_industry ?? '-',
+                    $approvalLabel,
                     $p->status === 'attended' ? 'Present on Site' : 'Belum Hadir',
                     $p->attended_at ? $p->attended_at->format('d/m/Y H:i:s') : '-',
                     $rsvpLabel,

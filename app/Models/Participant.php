@@ -20,6 +20,9 @@ class Participant extends Model
         'email',
         'qr_token',
         'status',
+        'approval_status',
+        'approved_at',
+        'rejection_reason',
         'attended_at',
         'rsvp_status',
         'rsvp_at',
@@ -33,6 +36,7 @@ class Participant extends Model
 
     protected $casts = [
         'attended_at' => 'datetime',
+        'approved_at' => 'datetime',
         'rsvp_at' => 'datetime',
     ];
 
