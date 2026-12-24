@@ -201,19 +201,19 @@
                     <input type="hidden" name="event_id" id="sidebarSwitchEventInput" value="">
                 </form>
 
-                <button type="button" onclick="toggleSidebarEventMenu(event)" class="w-full px-2.5 py-2 bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-white text-xs font-semibold rounded-lg flex items-center justify-between gap-2 transition-colors cursor-pointer text-left">
+                <button type="button" onclick="toggleSidebarEventMenu(event)" class="w-full px-2.5 py-2 bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 text-white text-xs font-semibold rounded-lg flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer text-left active:scale-[0.98]">
                     <span class="truncate">
                         {{ $isAllEventsMode ? 'Semua Event (Keseluruhan)' : ($currentSidebarEvent?->title ?? 'Pilih Event') }}
                     </span>
-                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg id="sidebarEventChevron" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ease-out" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
 
-                <div id="sidebarEventMenu" class="hidden absolute left-3.5 right-3.5 top-full mt-1.5 bg-slate-800 border border-slate-700 rounded-lg shadow-2xl z-50 p-1 space-y-0.5 max-h-64 overflow-y-auto">
+                <div id="sidebarEventMenu" class="opacity-0 -translate-y-1.5 scale-95 pointer-events-none transition-all duration-200 ease-out origin-top absolute left-3.5 right-3.5 top-full mt-1.5 bg-slate-800 border border-slate-700 rounded-lg shadow-2xl z-50 p-1 space-y-0.5 max-h-64 overflow-y-auto">
                     @foreach($sidebarEvents as $ev)
                         @php $isEvActive = !$isAllEventsMode && $currentSidebarEvent && $currentSidebarEvent->id === $ev->id; @endphp
-                        <button type="button" onclick="selectSidebarEvent('{{ $ev->id }}')" class="w-full text-left px-2.5 py-2 rounded-md text-xs transition-colors cursor-pointer flex items-start justify-between gap-2 {{ $isEvActive ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-slate-700/80' }}">
+                        <button type="button" onclick="selectSidebarEvent('{{ $ev->id }}')" class="w-full text-left px-2.5 py-2 rounded-md text-xs transition-all duration-150 cursor-pointer flex items-start justify-between gap-2 {{ $isEvActive ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-slate-700/80 hover:translate-x-0.5' }}">
                             <div class="min-w-0">
                                 <span class="font-semibold block leading-snug line-clamp-2">{{ $ev->title }}</span>
                                 <span class="text-[10px] {{ $isEvActive ? 'text-blue-100' : 'text-slate-400' }} block mt-0.5">{{ $ev->date ?: 'Jadwal belum diatur' }}</span>
@@ -226,7 +226,7 @@
 
                     @if(auth()->user()?->isSuperAdmin() ?? true)
                         <div class="border-t border-slate-700/80 my-1"></div>
-                        <button type="button" onclick="selectSidebarEvent('all')" class="w-full text-left px-2.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer flex items-center justify-between gap-2 {{ $isAllEventsMode ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-700/80' }}">
+                        <button type="button" onclick="selectSidebarEvent('all')" class="w-full text-left px-2.5 py-2 rounded-md text-xs font-semibold transition-all duration-150 cursor-pointer flex items-center justify-between gap-2 {{ $isAllEventsMode ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-700/80 hover:translate-x-0.5' }}">
                             <span>Semua Event (Pantau Keseluruhan)</span>
                             @if($isAllEventsMode)
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
@@ -237,9 +237,25 @@
             </div>
 
             <script>
+                window.setSidebarEventMenuOpen = function(open) {
+                    const menu = document.getElementById('sidebarEventMenu');
+                    const chevron = document.getElementById('sidebarEventChevron');
+                    if (!menu) return;
+                    if (open) {
+                        menu.classList.remove('opacity-0', '-translate-y-1.5', 'scale-95', 'pointer-events-none');
+                        menu.classList.add('opacity-100', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+                        if (chevron) chevron.classList.add('rotate-180');
+                    } else {
+                        menu.classList.add('opacity-0', '-translate-y-1.5', 'scale-95', 'pointer-events-none');
+                        menu.classList.remove('opacity-100', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+                        if (chevron) chevron.classList.remove('rotate-180');
+                    }
+                };
                 window.toggleSidebarEventMenu = function(e) {
                     e.stopPropagation();
-                    document.getElementById('sidebarEventMenu').classList.toggle('hidden');
+                    const menu = document.getElementById('sidebarEventMenu');
+                    const isClosed = menu.classList.contains('pointer-events-none');
+                    window.setSidebarEventMenuOpen(isClosed);
                 };
                 window.selectSidebarEvent = function(val) {
                     document.getElementById('sidebarSwitchEventInput').value = val;
@@ -247,9 +263,8 @@
                 };
                 document.addEventListener('click', function(e) {
                     const container = document.getElementById('sidebarEventSwitcherContainer');
-                    const menu = document.getElementById('sidebarEventMenu');
-                    if (container && menu && !container.contains(e.target)) {
-                        menu.classList.add('hidden');
+                    if (container && !container.contains(e.target)) {
+                        window.setSidebarEventMenuOpen(false);
                     }
                 });
             </script>
