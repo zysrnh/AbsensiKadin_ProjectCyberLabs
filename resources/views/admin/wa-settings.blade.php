@@ -214,6 +214,45 @@
                             >
                             <span class="text-[10px] text-slate-400 block">Digunakan saat blast pengingat H-1 / Hari-H di menu <em>Kirim Reminder</em>.</span>
                         </div>
+
+                        <!-- Slot 4: Daftar Template Tombol Multi-Bahasa & Universal -->
+                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Preset Template Tombol (Universal &amp; Multi-Bahasa)</h3>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Isi Content SID Twilio untuk masing-masing variasi tombol agar bisa dipilih di halaman Reminder.</p>
+                                </div>
+                                <button type="button" onclick="addButtonTemplateRow()" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[11px] font-bold cursor-pointer">
+                                    + Tambah Template
+                                </button>
+                            </div>
+
+                            <div id="buttonTemplatesContainer" class="space-y-2.5">
+                                @foreach($buttonTemplates ?? [] as $idx => $tpl)
+                                    <div class="p-3 bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-12 gap-2 items-center button-tpl-row">
+                                        <input type="hidden" name="button_templates[{{ $idx }}][key]" value="{{ $tpl['key'] ?? 'custom_' . $idx }}">
+                                        <div class="sm:col-span-5">
+                                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama / Label Pilihan</label>
+                                            <input type="text" name="button_templates[{{ $idx }}][label]" value="{{ $tpl['label'] ?? '' }}" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-900">
+                                        </div>
+                                        <div class="sm:col-span-4">
+                                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Content SID (HX...)</label>
+                                            <input type="text" name="button_templates[{{ $idx }}][content_sid]" value="{{ $tpl['content_sid'] ?? '' }}" placeholder="{{ ($tpl['key'] ?? '') === 'none' ? 'Kosong = Freeform' : 'HX...' }}" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-900">
+                                        </div>
+                                        <div class="sm:col-span-3 flex flex-col gap-1 pt-3 sm:pt-4">
+                                            <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-700 cursor-pointer">
+                                                <input type="checkbox" name="button_templates[{{ $idx }}][has_buttons]" value="1" {{ !empty($tpl['has_buttons']) ? 'checked' : '' }} class="rounded border-slate-300 text-blue-600">
+                                                Ada Button
+                                            </label>
+                                            <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-700 cursor-pointer">
+                                                <input type="checkbox" name="button_templates[{{ $idx }}][is_universal]" value="1" {{ !empty($tpl['is_universal']) ? 'checked' : '' }} class="rounded border-slate-300 text-emerald-600">
+                                                Universal Var
+                                            </label>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -315,4 +354,34 @@
     </div>
 
 </div>
+<script>
+    window.addButtonTemplateRow = function() {
+        const container = document.getElementById('buttonTemplatesContainer');
+        const idx = container.querySelectorAll('.button-tpl-row').length;
+        const div = document.createElement('div');
+        div.className = 'p-3 bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-12 gap-2 items-center button-tpl-row';
+        div.innerHTML = `
+            <input type="hidden" name="button_templates[${idx}][key]" value="custom_${idx}">
+            <div class="sm:col-span-5">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama / Label Pilihan</label>
+                <input type="text" name="button_templates[${idx}][label]" placeholder="Contoh: Button: Hadir / Reschedule" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-900">
+            </div>
+            <div class="sm:col-span-4">
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Content SID (HX...)</label>
+                <input type="text" name="button_templates[${idx}][content_sid]" placeholder="HX..." class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-900">
+            </div>
+            <div class="sm:col-span-3 flex flex-col gap-1 pt-3 sm:pt-4">
+                <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="button_templates[${idx}][has_buttons]" value="1" checked class="rounded border-slate-300 text-blue-600">
+                    Ada Button
+                </label>
+                <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="button_templates[${idx}][is_universal]" value="1" checked class="rounded border-slate-300 text-emerald-600">
+                    Universal Var
+                </label>
+            </div>
+        `;
+        container.appendChild(div);
+    };
+</script>
 @endsection

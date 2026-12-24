@@ -25,6 +25,7 @@ class WaSettingController extends Controller
         $twilioTemplateId = Setting::get('twilio_template_id', 'HXb5bb1bdad43f0d1d4198c4ae1c8cc5d9');
         $twilioInvitationTemplateId = Setting::get('twilio_invitation_template_id', 'HX55189df5f82668658e0c028e8a3892f1');
         $twilioReminderTemplateId = Setting::get('twilio_reminder_template_id', 'HXd5eba0c89c4950f3c1edec3740e25f19');
+        $buttonTemplates = TwilioService::getButtonTemplates();
 
         return view('admin.wa-settings', compact(
             'twilioMode',
@@ -33,7 +34,8 @@ class WaSettingController extends Controller
             'twilioFrom',
             'twilioTemplateId',
             'twilioInvitationTemplateId',
-            'twilioReminderTemplateId'
+            'twilioReminderTemplateId',
+            'buttonTemplates'
         ));
     }
 
@@ -50,6 +52,7 @@ class WaSettingController extends Controller
             'twilio_template_id' => 'nullable|string',
             'twilio_invitation_template_id' => 'nullable|string',
             'twilio_reminder_template_id' => 'nullable|string',
+            'button_templates' => 'nullable|array',
         ]);
 
         Setting::set('twilio_mode', $request->twilio_mode);
@@ -59,6 +62,26 @@ class WaSettingController extends Controller
         Setting::set('twilio_template_id', $request->twilio_template_id);
         Setting::set('twilio_invitation_template_id', $request->twilio_invitation_template_id);
         Setting::set('twilio_reminder_template_id', $request->twilio_reminder_template_id);
+
+        if ($request->has('button_templates')) {
+            $cleaned = [];
+            foreach ((array) $request->input('button_templates', []) as $idx => $tpl) {
+                $label = trim((string) ($tpl['label'] ?? ''));
+                if ($label === '') {
+                    continue;
+                }
+                $cleaned[] = [
+                    'key' => trim((string) ($tpl['key'] ?? ('custom_' . $idx))),
+                    'label' => $label,
+                    'content_sid' => trim((string) ($tpl['content_sid'] ?? '')),
+                    'has_buttons' => ($tpl['key'] ?? '') !== 'none' && !empty($tpl['has_buttons']),
+                    'is_universal' => !empty($tpl['is_universal']),
+                ];
+            }
+            if (!empty($cleaned)) {
+                Setting::set('wa_button_templates', json_encode($cleaned));
+            }
+        }
 
         return redirect()->back()->with('success', 'Konfigurasi kredensial Twilio & Content SID resmi berhasil disimpan!');
     }
@@ -976,6 +999,8 @@ class WaSettingController extends Controller
             'qr_token' => 'CL26-EXMPL01',
         ]);
 
+        $buttonTemplates = TwilioService::getButtonTemplates();
+
         return view('admin.reminder', compact(
             'reminderTemplate',
             'contentSidReminder',
@@ -983,8 +1008,34 @@ class WaSettingController extends Controller
             'eventSettings',
             'sample',
             'eventFlyer',
-            'eventFlyerUrl'
+            'eventFlyerUrl',
+            'buttonTemplates'
         ));
+    }
+
+    /**
+     * Upload Attachment Reminder (Event Deck / Perubahan Rundown) via AJAX
+     */
+    public function uploadReminderAttachment(Request $request)
+    {
+        $request->validate([
+            'attachment' => 'required|file|mimes:pdf,ppt,pptx,jpg,jpeg,png,webp|max:20480',
+        ]);
+
+        $file = $request->file('attachment');
+        $filename = 'reminder_' . time() . '.' . $file->getClientOriginalExtension();
+        $dest = public_path('uploads/attachments');
+        if (!is_dir($dest)) {
+            mkdir($dest, 0755, true);
+        }
+        $file->move($dest, $filename);
+
+        return response()->json([
+            'success' => true,
+            'url' => asset('uploads/attachments/' . $filename),
+            'filename' => $file->getClientOriginalName(),
+            'message' => 'Lampiran berhasil diunggah.',
+        ]);
     }
 
     /**
@@ -1139,11 +1190,17 @@ class WaSettingController extends Controller
         $replyMessage = "";
 
         if ($participant) {
-            $isYes = str_contains($body, 'hadir') || str_contains($body, 'ya') || str_contains($body, 'yes')
-                || str_contains($buttonPayload, 'yes') || str_contains($buttonText, 'hadir') || str_contains($buttonText, 'ya');
+            $isNo = str_contains($body, 'batal') || str_contains($body, 'tidak') || str_contains($body, 'unable')
+                || str_contains($body, 'decline') || str_contains($body, 'berhalangan') || $body === 'no'
+                || str_contains($buttonPayload, 'no') || str_contains($buttonPayload, 'unable') || str_contains($buttonPayload, 'decline')
+                || str_contains($buttonText, 'berhalangan') || str_contains($buttonText, 'unable') || str_contains($buttonText, 'tidak') || $buttonText === 'no';
 
-            $isNo = str_contains($body, 'batal') || str_contains($body, 'tidak') || str_contains($body, 'no')
-                || str_contains($body, 'berhalangan') || str_contains($buttonPayload, 'no') || str_contains($buttonText, 'berhalangan');
+            $isYes = !$isNo && (
+                str_contains($body, 'hadir') || str_contains($body, 'attending') || str_contains($body, 'confirm')
+                || str_contains($body, 'ya') || str_contains($body, 'yes')
+                || str_contains($buttonPayload, 'yes') || str_contains($buttonPayload, 'attending') || str_contains($buttonPayload, 'confirm')
+                || str_contains($buttonText, 'hadir') || str_contains($buttonText, 'attending') || str_contains($buttonText, 'ya') || $buttonText === 'yes'
+            );
 
             if ($isYes) {
                 $participant->update([

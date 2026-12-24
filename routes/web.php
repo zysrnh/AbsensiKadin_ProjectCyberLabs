@@ -82,6 +82,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     // Kirim & Kelola Pengingat (Reminder H-1 / Hari-H dengan RSVP Yes/No)
     Route::get('/reminder', [WaSettingController::class, 'reminderPage'])->name('admin.reminder');
     Route::post('/reminder/settings', [WaSettingController::class, 'saveReminderSettings'])->name('admin.reminder.settings');
+    Route::post('/reminder/upload-attachment', [WaSettingController::class, 'uploadReminderAttachment'])->name('admin.reminder.upload-attachment');
     Route::post('/reminder/send-single', [WaSettingController::class, 'sendSingleReminder'])->name('admin.reminder.send-single');
     Route::post('/reminder/send-bulk', [WaSettingController::class, 'sendBulkReminder'])->name('admin.reminder.send-bulk');
 

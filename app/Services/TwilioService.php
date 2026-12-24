@@ -10,6 +10,65 @@ use Illuminate\Support\Facades\Log;
 class TwilioService
 {
     /**
+     * Daftar preset template tombol Twilio (4 default + custom dari settings).
+     */
+    public static function getButtonTemplates(): array
+    {
+        $defaultReminderSid = Setting::get('twilio_reminder_template_id', 'HXd5eba0c89c4950f3c1edec3740e25f19');
+        $raw = Setting::get('wa_button_templates');
+
+        if (!empty($raw)) {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded) && !empty($decoded)) {
+                return $decoded;
+            }
+        }
+
+        return [
+            [
+                'key' => 'none',
+                'label' => 'Tanpa Button (Teks Bebas / Universal)',
+                'content_sid' => '',
+                'has_buttons' => false,
+                'is_universal' => true,
+            ],
+            [
+                'key' => 'yes_no',
+                'label' => 'Button: Yes / No (EN)',
+                'content_sid' => $defaultReminderSid,
+                'has_buttons' => true,
+                'is_universal' => false,
+            ],
+            [
+                'key' => 'hadir_berhalangan',
+                'label' => 'Button: Hadir / Berhalangan (ID)',
+                'content_sid' => '',
+                'has_buttons' => true,
+                'is_universal' => true,
+            ],
+            [
+                'key' => 'attending_unable',
+                'label' => 'Button: Attending / Unable to Attend (EN Formal)',
+                'content_sid' => '',
+                'has_buttons' => true,
+                'is_universal' => true,
+            ],
+        ];
+    }
+
+    /**
+     * Sanitize teks agar aman dikirim sebagai 1 variabel Twilio ContentVariables
+     * (Meta menolak newline berlebih / tab di dalam 1 variabel).
+     */
+    public static function sanitizeTemplateVariable(string $text): string
+    {
+        $clean = str_replace(["\r\n", "\r", "\t"], ["\n", "\n", ' '], $text);
+        $clean = preg_replace("/\n{2,}/", "\n", $clean);
+
+        return trim((string) $clean);
+    }
+
+    /**
      * Resolve URL media agar bisa diakses oleh Twilio REST API
      * (Twilio menolak URL localhost / private network)
      */
@@ -172,23 +231,83 @@ class TwilioService
         ?string $mediaUrl = null
     ): array {
         $mode = Setting::get('twilio_mode', 'freeform');
-        $contentSid = $contentSidOverride ?: Setting::get('twilio_reminder_template_id', '');
+        $mode = Setting::get('twilio_mode', 'freeform');
         $targetPhone = $toPhoneOverride ?: $participant->phone;
         $resolvedMediaUrl = self::resolvePublicMediaUrl($mediaUrl);
 
-        $flyerPath = Setting::get('event_flyer', '');
+        $event = $participant->event;
+        $eventTitle = $event?->title ?? Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact');
+        $eventDate = $event?->date ?? Setting::get('event_date', '27 Oktober 2026');
+        $eventTime = $event?->time ?? Setting::get('event_time', '15.30 - 19.00 WIB');
+        $eventVenue = $event?->venue_name ?? Setting::get('event_venue_name', 'SCBD Area');
+        $eventDresscode = $event?->dresscode ?? Setting::get('event_dresscode', 'Batik Formal / Pakaian Bisnis Rapi');
+        $eventOrganizer = $event?->organizer ?? Setting::get('event_organizer', 'Wonderful 2026');
+
+        $flyerPath = $event?->flyer ?: Setting::get('event_flyer', '');
         $flyerUrl = !empty($flyerPath) ? asset($flyerPath) : route('home');
 
+        $defaultReminder = "Halo Bapak/Ibu *{nama}*,\n\n"
+            . "Mengingatkan kembali bahwa agenda *{nama_acara}* akan berlangsung pada:\n"
+            . "📅 Hari/Tgl: {tanggal}\n"
+            . "⏰ Waktu: {waktu}\n"
+            . "📍 Tempat: {venue}\n"
+            . "👔 Dresscode: {dresscode}\n\n"
+            . "Tiket QR Presensi Anda:\n🔗 {link_tiket}\n\n"
+            . "Terima kasih atas kerja samanya.\n*Panitia Wonderful 2026*";
+
+        $template = $customTemplate ?: Setting::get('wa_reminder_template', $defaultReminder);
+
+        $replacements = [
+            '{nama}' => $participant->name,
+            '{nama_acara}' => $eventTitle,
+            '{tanggal}' => $eventDate,
+            '{waktu}' => $eventTime,
+            '{venue}' => $eventVenue,
+            '{dresscode}' => $eventDresscode,
+            '{kode_tiket}' => $participant->qr_token,
+            '{link_tiket}' => route('participants.card', $participant->qr_token),
+            '{link_flyer}' => $flyerUrl,
+            '{link_konfirmasi_hadir}' => route('participants.rsvp', ['token' => $participant->qr_token, 'status' => 'yes']),
+            '{link_konfirmasi_batal}' => route('participants.rsvp', ['token' => $participant->qr_token, 'status' => 'no']),
+        ];
+
+        $message = str_replace(array_keys($replacements), array_values($replacements), $template);
+
+        // Cek pilihan template tombol
+        $selectedKeyOrSid = $contentSidOverride ?: '';
+        if ($selectedKeyOrSid === 'none') {
+            return self::send(
+                toPhone: $targetPhone,
+                message: $message,
+                mediaUrl: $resolvedMediaUrl
+            );
+        }
+
+        $selectedPreset = collect(self::getButtonTemplates())->first(function ($item) use ($selectedKeyOrSid) {
+            return ($item['key'] ?? '') === $selectedKeyOrSid || ($item['content_sid'] ?? '') === $selectedKeyOrSid;
+        });
+
+        $contentSid = $selectedPreset
+            ? ($selectedPreset['content_sid'] ?? '')
+            : ($contentSidOverride ?: Setting::get('twilio_reminder_template_id', ''));
+        $isUniversal = (bool) ($selectedPreset['is_universal'] ?? false);
+
         if ($mode === 'template' && !empty($contentSid)) {
-            $variables = [
-                '1' => (string) $participant->name,
-                '2' => (string) Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
-                '3' => (string) Setting::get('event_date', '27 Oktober 2026'),
-                '4' => (string) Setting::get('event_time', '15.30 - 19.00 WIB'),
-                '5' => (string) Setting::get('event_venue_name', 'SCBD Area'),
-                '6' => (string) Setting::get('event_dresscode', 'Batik Formal / Pakaian Bisnis Rapi'),
-                '7' => (string) route('participants.card', $participant->qr_token),
-            ];
+            $variables = $isUniversal
+                ? [
+                    '1' => (string) $participant->name,
+                    '2' => self::sanitizeTemplateVariable($message),
+                    '3' => (string) $eventOrganizer,
+                ]
+                : [
+                    '1' => (string) $participant->name,
+                    '2' => (string) $eventTitle,
+                    '3' => (string) $eventDate,
+                    '4' => (string) $eventTime,
+                    '5' => (string) $eventVenue,
+                    '6' => (string) $eventDresscode,
+                    '7' => (string) route('participants.card', $participant->qr_token),
+                ];
 
             return self::send(
                 toPhone: $targetPhone,
@@ -198,36 +317,6 @@ class TwilioService
                 contentVariables: $variables
             );
         }
-
-        $defaultReminder = "Halo Bapak/Ibu *{nama}*,\n\n"
-            . "Mengingatkan kembali bahwa agenda *{nama_acara}* akan berlangsung pada:\n"
-            . "📅 Hari/Tgl: {tanggal}\n"
-            . "⏰ Waktu: {waktu}\n"
-            . "📍 Tempat: {venue}\n"
-            . "👔 Dresscode: {dresscode}\n\n"
-            . "Tiket QR Presensi Anda:\n🔗 {link_tiket}\n\n"
-            . "Mohon konfirmasi kesediaan kehadiran Bapak/Ibu melalui tautan berikut:\n"
-            . "✅ *Pasti Hadir:* {link_konfirmasi_hadir}\n"
-            . "❌ *Berhalangan:* {link_konfirmasi_batal}\n\n"
-            . "Terima kasih atas kerja samanya.\n*Panitia Wonderful 2026*";
-
-        $template = $customTemplate ?: Setting::get('wa_reminder_template', $defaultReminder);
-
-        $replacements = [
-            '{nama}' => $participant->name,
-            '{nama_acara}' => Setting::get('event_title', 'The Executive Roundtable — From AI Ambition to Enterprise Impact'),
-            '{tanggal}' => Setting::get('event_date', '27 Oktober 2026'),
-            '{waktu}' => Setting::get('event_time', '15.30 - 19.00 WIB'),
-            '{venue}' => Setting::get('event_venue_name', 'SCBD Area'),
-            '{dresscode}' => Setting::get('event_dresscode', 'Batik Formal / Pakaian Bisnis Rapi'),
-            '{kode_tiket}' => $participant->qr_token,
-            '{link_tiket}' => route('participants.card', $participant->qr_token),
-            '{link_flyer}' => $flyerUrl,
-            '{link_konfirmasi_hadir}' => route('participants.rsvp', ['token' => $participant->qr_token, 'status' => 'yes']),
-            '{link_konfirmasi_batal}' => route('participants.rsvp', ['token' => $participant->qr_token, 'status' => 'no']),
-        ];
-
-        $message = str_replace(array_keys($replacements), array_values($replacements), $template);
 
         return self::send(
             toPhone: $targetPhone,

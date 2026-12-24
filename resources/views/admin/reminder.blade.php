@@ -323,6 +323,25 @@
                     </div>
                 </div>
 
+                <!-- Preset Pesan Lokal & Upload Attachment -->
+                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Preset Pesan &amp; Lampiran</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="applyReminderPreset('id')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 cursor-pointer">Reminder (ID)</button>
+                            <button type="button" onclick="applyReminderPreset('en')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700 cursor-pointer">Reminder (EN)</button>
+                            <button type="button" onclick="applyReminderPreset('empty')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg text-[11px] font-semibold text-amber-800 cursor-pointer">Kosongkan (Tulis Bebas)</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                        <span class="text-[11px] text-slate-500">Sisipkan Link Attachment (Event Deck / Perubahan Rundown):</span>
+                        <label class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold cursor-pointer">
+                            <span>+ Upload Attachment</span>
+                            <input type="file" id="reminderAttachmentInput" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadReminderAttachment(this)">
+                        </label>
+                    </div>
+                </div>
+
                 <!-- Textarea Pesan -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
@@ -345,19 +364,28 @@
                     </div>
                 </div>
 
-                <!-- Input Opsional Twilio Content SID (Quick Reply) -->
-                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                <!-- Pilihan Template Tombol Twilio (Opsional: Tanpa Button / Multi-Bahasa) -->
+                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <label for="contentSidInput" class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                            Twilio Content SID (Quick Reply Buttons)
+                        <label for="reminderButtonTemplateSelect" class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                            Pilihan Tombol Konfirmasi (WhatsApp Button)
                         </label>
-                        <span class="text-[10px] text-slate-400">Opsional untuk Meta Approved Template</span>
+                        <a href="{{ route('admin.wa-settings') }}" class="text-[10px] font-semibold text-blue-600 hover:underline">Kelola Content SID</a>
                     </div>
+                    <select id="reminderButtonTemplateSelect" onchange="onReminderButtonTemplateChange(this)" class="input-3d w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 cursor-pointer">
+                        @foreach($buttonTemplates ?? [] as $tpl)
+                            <option value="{{ ($tpl['key'] ?? '') === 'none' ? 'none' : ($tpl['content_sid'] ?: ($tpl['key'] ?? '')) }}"
+                                data-has-buttons="{{ !empty($tpl['has_buttons']) ? '1' : '0' }}"
+                                {{ (($tpl['content_sid'] ?? '') === $contentSidReminder && !empty($contentSidReminder)) ? 'selected' : '' }}>
+                                {{ $tpl['label'] ?? 'Template' }} {{ empty($tpl['content_sid']) && ($tpl['key'] ?? '') !== 'none' ? '(SID belum diisi - pakai teks)' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
                     <input 
                         type="text" 
                         id="contentSidInput" 
                         value="{{ $contentSidReminder }}" 
-                        placeholder="Contoh: HX9b3e1c2d4f8a..." 
+                        placeholder="Contoh: HX9b3e1c2d4f8a... (atau 'none' untuk tanpa button)" 
                         class="input-3d w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600"
                     >
                     <p class="text-[10px] text-slate-500 leading-normal">
@@ -1318,5 +1346,46 @@
     }
 
     document.addEventListener('DOMContentLoaded', initPage);
+
+    window.onReminderButtonTemplateChange = function(select) {
+        contentSidInput.value = select.value;
+    };
+
+    window.applyReminderPreset = function(type) {
+        if (type === 'empty') {
+            textArea.value = "Halo Bapak/Ibu *{nama}*,\n\n";
+        } else if (type === 'en') {
+            textArea.value = "Dear *{nama}*,\n\nThis is a friendly reminder for *{nama_acara}*:\n📅 Date: {tanggal}\n⏰ Time: {waktu}\n📍 Venue: {venue}\n👔 Dress Code: {dresscode}\n\nYour E-Ticket QR:\n🔗 {link_tiket}\n\nPlease confirm your attendance:\n✅ Attending: {link_konfirmasi_hadir}\n❌ Unable to Attend: {link_konfirmasi_batal}\n\nWarm regards,\n*Organizing Committee*";
+        } else {
+            textArea.value = rawDefaultTemplate;
+        }
+        onMessageInput();
+    };
+
+    window.uploadReminderAttachment = async function(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('attachment', file);
+
+        Swal.fire({ title: 'Mengunggah Lampiran...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        try {
+            const res = await fetch("{{ route('admin.reminder.upload-attachment') }}", {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                body: formData
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.message || 'Gagal upload.');
+
+            insertVar(`\n📄 Lampiran (${data.filename}): ${data.url}\n`);
+            Swal.fire({ icon: 'success', title: 'Lampiran Ditambahkan', text: 'Link lampiran disisipkan ke pesan.', timer: 1600, showConfirmButton: false });
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+        } finally {
+            input.value = '';
+        }
+    };
 </script>
 @endpush
