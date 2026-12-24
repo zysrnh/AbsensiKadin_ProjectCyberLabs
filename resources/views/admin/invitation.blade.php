@@ -533,6 +533,12 @@
                                     @if(!empty($g->industry) || !empty($g->sub_industry))
                                         <span class="text-[10px] text-slate-400 block">{{ $g->industry ?: '-' }}@if(!empty($g->sub_industry)) &bull; {{ $g->sub_industry }}@endif</span>
                                     @endif
+                                    @if(\App\Models\Event::isAllEventsMode() && $g->event)
+                                        <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 max-w-[200px] truncate" title="{{ $g->event->title }}">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                                            <span class="truncate">{{ $g->event->title }}</span>
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="px-3.5 py-2.5 font-mono text-slate-800 text-[11px]">
                                     <span class="block">{{ $g->phone }}</span>
