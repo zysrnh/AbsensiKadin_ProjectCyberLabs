@@ -19,11 +19,11 @@ void main() {
     systemNavigationBarIconBrightness: Brightness.light,
   ));
 
-  runApp(const KadinScannerApp());
+  runApp(const WonderfulScannerApp());
 }
 
-class KadinScannerApp extends StatelessWidget {
-  const KadinScannerApp({super.key});
+class WonderfulScannerApp extends StatelessWidget {
+  const WonderfulScannerApp({super.key});
 
   @override
   Widget build(BuildContext context) {

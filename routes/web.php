@@ -120,6 +120,7 @@ Route::post('/scan/verify', [ParticipantController::class, 'verifyScan'])->name(
 // ─── API Mobile Flutter Scanner ───
 Route::prefix('api')->group(function () {
     Route::post('/login', [AuthController::class, 'apiLogin'])->name('api.login');
+    Route::get('/events', [ParticipantController::class, 'apiEvents'])->name('api.events');
     Route::post('/scan/verify', [ParticipantController::class, 'verifyScan'])->name('api.scan.verify');
 });
 

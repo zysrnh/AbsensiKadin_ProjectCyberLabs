@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../services/api_service.dart';
+import '../services/label_printer_service.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
 
@@ -16,7 +17,10 @@ class ScannerScreen extends StatefulWidget {
 class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProviderStateMixin {
   MobileScannerController? _cameraController;
   bool _isProcessing = false;
+  bool _scanAndPrint = false; // false = Scan Only, true = Scan & Print
   String _userName = 'Admin';
+  List<Map<String, dynamic>> _events = [];
+  int? _selectedEventId;
   final List<Map<String, dynamic>> _scanHistory = [];
 
   // Smooth Laser Scanner Animation
@@ -28,6 +32,7 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
     super.initState();
     _initCamera();
     _loadUserName();
+    _loadEvents();
 
     _laserController = AnimationController(
       vsync: this,
@@ -54,6 +59,16 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
     }
   }
 
+  Future<void> _loadEvents() async {
+    final list = await ApiService.fetchEvents();
+    if (mounted && list.isNotEmpty) {
+      setState(() {
+        _events = list;
+        _selectedEventId ??= list.first['id'] as int?;
+      });
+    }
+  }
+
   @override
   void dispose() {
     _laserController.dispose();
@@ -75,7 +90,21 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
 
     HapticFeedback.mediumImpact();
 
-    final result = await ApiService.verifyScan(qrToken);
+    final result = await ApiService.verifyScan(qrToken, eventId: _selectedEventId);
+
+    if (!mounted) return;
+
+    if (result['status'] == 'success' && _scanAndPrint) {
+      final p = result['participant'] as Map<String, dynamic>?;
+      if (p != null) {
+        await LabelPrinterService.printNameTagLabel(
+          name: (p['name'] ?? '-').toString(),
+          position: (p['position'] ?? '-').toString(),
+          company: (p['company'] ?? '-').toString(),
+          eventTitle: p['event_title']?.toString(),
+        );
+      }
+    }
 
     if (!mounted) return;
 
@@ -259,6 +288,34 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
                           ),
                         ],
                         const SizedBox(height: 22),
+
+                        if (participant != null) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            height: 42,
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                LabelPrinterService.printNameTagLabel(
+                                  name: (participant['name'] ?? '-').toString(),
+                                  position: (participant['position'] ?? '-').toString(),
+                                  company: (participant['company'] ?? '-').toString(),
+                                  eventTitle: participant['event_title']?.toString(),
+                                );
+                              },
+                              icon: const Icon(Icons.print_rounded, size: 16),
+                              label: const Text(
+                                'CETAK LABEL NAME TAG',
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
 
                         // Dismiss button
                         SizedBox(
@@ -601,6 +658,93 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
                   ),
                 ),
               ),
+            ),
+          ),
+
+          // 3b. Event Selector & Check-In Mode Toggle (Scan Only vs Scan & Print)
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 68,
+            left: 16,
+            right: 16,
+            child: Column(
+              children: [
+                if (_events.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.82),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<int?>(
+                        value: _selectedEventId,
+                        isExpanded: true,
+                        dropdownColor: const Color(0xFF0F172A),
+                        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70, size: 18),
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                        items: [
+                          const DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text('Semua Event (Tanpa Filter)', overflow: TextOverflow.ellipsis),
+                          ),
+                          ..._events.map((ev) => DropdownMenuItem<int?>(
+                                value: ev['id'] as int?,
+                                child: Text((ev['title'] ?? 'Event').toString(), overflow: TextOverflow.ellipsis),
+                              )),
+                        ],
+                        onChanged: (val) => setState(() => _selectedEventId = val),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.82),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _scanAndPrint = false),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: !_scanAndPrint ? const Color(0xFF3B82F6) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: const Text(
+                              'Scan Only',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _scanAndPrint = true),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _scanAndPrint ? const Color(0xFF10B981) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: const Text(
+                              'Scan & Print Label',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
 

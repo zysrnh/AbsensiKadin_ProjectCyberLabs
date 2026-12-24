@@ -240,12 +240,28 @@ class ParticipantController extends Controller
     }
 
     /**
+     * Endpoint API Daftar Event Aktif untuk Mobile Scanner
+     */
+    public function apiEvents()
+    {
+        $events = Event::where('is_active', true)
+            ->orderBy('id')
+            ->get(['id', 'slug', 'title', 'date', 'venue_name']);
+
+        return response()->json([
+            'success' => true,
+            'events' => $events,
+        ]);
+    }
+
+    /**
      * Endpoint API Verifikasi QR Code saat di-scan
      */
     public function verifyScan(Request $request)
     {
         $request->validate([
             'qr_token' => 'required|string',
+            'event_id' => 'nullable|integer|exists:events,id',
         ]);
 
         $rawToken = trim($request->qr_token);
@@ -258,8 +274,10 @@ class ParticipantController extends Controller
         }
         $token = strtoupper(trim($token));
 
-        $participant = Participant::where('qr_token', $token)
-            ->orWhere('qr_token', $rawToken)
+        $participant = Participant::with('event')
+            ->where(function ($q) use ($token, $rawToken) {
+                $q->where('qr_token', $token)->orWhere('qr_token', $rawToken);
+            })
             ->first();
 
         if (!$participant) {
@@ -267,6 +285,13 @@ class ParticipantController extends Controller
                 'success' => false,
                 'message' => "QR Code ({$token}) tidak terdaftar dalam sistem Wonderful 2026.",
             ], 404);
+        }
+
+        if ($request->filled('event_id') && (int) $participant->event_id !== (int) $request->input('event_id')) {
+            return response()->json([
+                'success' => false,
+                'message' => "Tiket {$participant->name} terdaftar untuk event lain (" . ($participant->event?->title ?? '-') . ").",
+            ], 422);
         }
 
         if (($participant->approval_status ?? 'pending') !== 'approved') {
@@ -309,6 +334,8 @@ class ParticipantController extends Controller
                 'name' => $participant->name,
                 'company' => $participant->company ?? '-',
                 'position' => $participant->position ?? '-',
+                'industry' => $participant->industry ?? '-',
+                'event_title' => $participant->event?->title ?? 'Wonderful Event',
                 'time' => $waktuSekarang,
                 'qr_token' => $participant->qr_token,
             ],

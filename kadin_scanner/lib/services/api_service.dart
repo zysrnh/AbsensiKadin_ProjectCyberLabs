@@ -83,21 +83,46 @@ class ApiService {
     return prefs.getString('user_name') ?? 'Admin';
   }
 
+  /// Ambil daftar event aktif untuk Multi-Event Selector
+  static Future<List<Map<String, dynamic>>> fetchEvents() async {
+    final baseUrl = await getBaseUrl();
+    final uri = Uri.parse('$baseUrl/api/events');
+
+    try {
+      final response = await http.get(
+        uri,
+        headers: {'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 8));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final rawList = (data['events'] as List<dynamic>? ?? []);
+        return rawList.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      }
+    } catch (_) {
+      // Abaikan error network agar scanner tetap bisa dibuka
+    }
+    return [];
+  }
+
   /// Verifikasi QR Code scan ke backend
-  static Future<Map<String, dynamic>> verifyScan(String qrToken) async {
+  static Future<Map<String, dynamic>> verifyScan(String qrToken, {int? eventId}) async {
     final baseUrl = await getBaseUrl();
     final uri = Uri.parse('$baseUrl/api/scan/verify');
 
     try {
+      final payload = <String, dynamic>{'qr_token': qrToken};
+      if (eventId != null) {
+        payload['event_id'] = eventId;
+      }
+
       final response = await http.post(
         uri,
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
-        body: jsonEncode({
-          'qr_token': qrToken,
-        }),
+        body: jsonEncode(payload),
       ).timeout(const Duration(seconds: 10));
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
