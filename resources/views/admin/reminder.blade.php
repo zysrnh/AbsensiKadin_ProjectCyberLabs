@@ -1014,7 +1014,10 @@
     }
 
     function updatePreview(text) {
-        previewBody.textContent = text;
+        const recipientName = (typeof nameInput !== 'undefined' && nameInput?.value?.trim()) ? nameInput.value.trim() : 'Guest';
+        const hasOpening = /^\s*(Dear|Halo|Yth)/i.test(text);
+        const fullPreview = hasOpening ? text : `Dear *${recipientName}*,\n\n${text}\n\nWarm regards,\n*Organizing Committee*`;
+        previewBody.textContent = fullPreview;
         charCountEl.textContent = text.length + ' karakter';
     }
 
