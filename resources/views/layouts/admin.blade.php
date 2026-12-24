@@ -141,6 +141,27 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        /* Global Smooth Page Entry & Micro Animations */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        main > * {
+            animation: fadeSlideUp 0.28s var(--ease-expo) both;
+        }
+        #sidebar a {
+            transition: transform 0.16s var(--ease-expo), background-color 0.16s ease, color 0.16s ease;
+        }
+        #sidebar a:hover {
+            transform: translateX(2px);
+        }
+
         /* Responsive Desktop Collapse vs Mobile Drawer */
         @media (min-width: 1024px) {
             body.sidebar-closed #sidebar {

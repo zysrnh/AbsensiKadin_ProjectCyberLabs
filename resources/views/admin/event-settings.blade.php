@@ -14,15 +14,65 @@
         </div>
 
         <div class="flex items-center gap-2.5 shrink-0">
-            <button type="button" onclick="document.getElementById('modalCreateEvent').classList.remove('hidden')" class="btn-3d-blue px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                <span>+ Tambah Event Baru</span>
+            <button type="button" id="btnToggleCreateEvent" onclick="toggleCreateEventPanel()" class="btn-3d-blue px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all duration-200 active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                <svg id="iconToggleCreateEvent" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>Tambah Event Baru</span>
             </button>
-            <a href="{{ route('events.show', $settings['event_slug']) }}" target="_blank" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs">
+            <a href="{{ route('events.show', $settings['event_slug']) }}" target="_blank" class="btn-3d-white px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all duration-200 active:scale-95 flex items-center gap-1.5 shadow-2xs">
                 <span>Lihat Halaman Depan</span>
                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
             </a>
+        </div>
+    </div>
+
+    <!-- Inline Collapsible Panel: Tambah Event Baru (Tanpa Pop-up) -->
+    <div id="panelCreateEvent" class="overflow-hidden transition-all duration-300 ease-out max-h-0 opacity-0 -translate-y-2 pointer-events-none">
+        <div class="card-3d p-6 border-blue-200/80 bg-white space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Buat Event Baru</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Link undangan &amp; form pendaftaran unik akan dibuat otomatis.</p>
+                </div>
+                <button type="button" onclick="toggleCreateEventPanel(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-all active:scale-95 cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+
+            <form action="{{ route('admin.event-settings.store') }}" method="POST" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-6">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Judul / Nama Event *</label>
+                        <input type="text" name="title" required placeholder="Contoh: Kadin Business Summit 2026" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Acara *</label>
+                        <input type="text" name="date" required placeholder="15 November 2026" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Waktu Acara *</label>
+                        <input type="text" name="time" required placeholder="09.00 - 16.00 WIB" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Venue *</label>
+                        <input type="text" name="venue_name" required placeholder="Contoh: Menara Kadin Jakarta" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                    </div>
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Lengkap Venue *</label>
+                        <input type="text" name="venue_address" required placeholder="Jl. H.R. Rasuna Said, Jakarta Selatan" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kuota (Opsional)</label>
+                        <input type="number" min="1" name="registration_quota" placeholder="Tanpa batas" class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all">
+                    </div>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="toggleCreateEventPanel(false)" class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition-all active:scale-95 cursor-pointer">Batal</button>
+                    <button type="submit" class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold border border-blue-600 transition-all active:scale-95 cursor-pointer">Simpan &amp; Buat Event</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -37,7 +87,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             @foreach($events as $ev)
                 @php $isSelected = $activeEvent && $activeEvent->id === $ev->id; @endphp
-                <div class="p-3.5 rounded-xl border {{ $isSelected ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 bg-white' }} flex flex-col justify-between gap-2.5">
+                <div class="p-3.5 rounded-xl border {{ $isSelected ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 bg-white' }} flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
@@ -54,14 +104,14 @@
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="copyTextValue('{{ route('events.show', $ev->slug) }}', 'Link Undangan')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded cursor-pointer">
+                            <button type="button" onclick="copyTextValue('{{ route('events.show', $ev->slug) }}', 'Link Undangan')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded transition-all duration-150 active:scale-95 cursor-pointer">
                                 Salin Link Undangan
                             </button>
-                            <button type="button" onclick="copyTextValue('{{ route('events.register', $ev->slug) }}', 'Link Form')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded cursor-pointer">
+                            <button type="button" onclick="copyTextValue('{{ route('events.register', $ev->slug) }}', 'Link Form')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded transition-all duration-150 active:scale-95 cursor-pointer">
                                 Salin Link Form
                             </button>
                         </div>
-                        <a href="{{ route('admin.event-settings', ['event_id' => $ev->id]) }}" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded">
+                        <a href="{{ route('admin.event-settings', ['event_id' => $ev->id]) }}" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded transition-all duration-150 active:scale-95">
                             {{ $isSelected ? 'Sedang Diedit' : 'Pilih & Edit' }}
                         </a>
                     </div>
@@ -472,55 +522,26 @@
     </form>
 
 </div>
-<!-- Modal Tambah Event Baru -->
-<div id="modalCreateEvent" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-            <div>
-                <h3 class="text-sm font-bold text-slate-900">Tambah Event Baru</h3>
-                <p class="text-[11px] text-slate-500">Link undangan &amp; form pendaftaran unik akan dibuat otomatis.</p>
-            </div>
-            <button type="button" onclick="document.getElementById('modalCreateEvent').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-800">&times;</button>
-        </div>
-        <form action="{{ route('admin.event-settings.store') }}" method="POST" class="p-5 space-y-3.5">
-            @csrf
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul / Nama Event *</label>
-                <input type="text" name="title" required placeholder="Contoh: Kadin Business Summit 2026" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Acara *</label>
-                    <input type="text" name="date" required placeholder="Contoh: 15 November 2026" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu Acara *</label>
-                    <input type="text" name="time" required placeholder="Contoh: 09.00 - 16.00 WIB" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Venue *</label>
-                    <input type="text" name="venue_name" required placeholder="Contoh: Menara Kadin Jakarta" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kuota Pendaftaran (Opsional)</label>
-                    <input type="number" min="1" name="registration_quota" placeholder="Kosong = tanpa batas" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Venue *</label>
-                <input type="text" name="venue_address" required placeholder="Jl. H.R. Rasuna Said, Jakarta Selatan" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-            </div>
-            <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                <button type="button" onclick="document.getElementById('modalCreateEvent').classList.add('hidden')" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700">Batal</button>
-                <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold">Buat Event</button>
-            </div>
-        </form>
-    </div>
-</div>
-
 <script>
+    window.toggleCreateEventPanel = function(forceOpen = null) {
+        const panel = document.getElementById('panelCreateEvent');
+        const icon = document.getElementById('iconToggleCreateEvent');
+        if (!panel) return;
+
+        const isClosed = panel.classList.contains('max-h-0');
+        const shouldOpen = forceOpen !== null ? forceOpen : isClosed;
+
+        if (shouldOpen) {
+            panel.classList.remove('max-h-0', 'opacity-0', '-translate-y-2', 'pointer-events-none');
+            panel.classList.add('max-h-[700px]', 'opacity-100', 'translate-y-0', 'pointer-events-auto');
+            if (icon) icon.classList.add('rotate-45');
+        } else {
+            panel.classList.add('max-h-0', 'opacity-0', '-translate-y-2', 'pointer-events-none');
+            panel.classList.remove('max-h-[700px]', 'opacity-100', 'translate-y-0', 'pointer-events-auto');
+            if (icon) icon.classList.remove('rotate-45');
+        }
+    };
+
     window.copyTextValue = function(text, label) {
         navigator.clipboard.writeText(text).then(() => {
             if (typeof Swal !== 'undefined') {
