@@ -367,20 +367,29 @@
                     </div>
                 </div>
 
-                <!-- Pilihan Tombol Konfirmasi WhatsApp (Sederhana untuk Client) -->
-                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <label for="reminderButtonTemplateSelect" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                <!-- Pilihan Tombol Konfirmasi WhatsApp (Custom Dropdown + Micro Animation) -->
+                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative" id="reminderBtnSelectWrap">
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                         Tombol Konfirmasi di WhatsApp (Opsional)
                     </label>
-                    <select id="reminderButtonTemplateSelect" onchange="onReminderButtonTemplateChange(this)" class="input-3d w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 cursor-pointer">
+                    @php
+                        $selectedBtnTpl = collect($buttonTemplates ?? [])->first(fn($t) => !empty($t['content_sid']) && $t['content_sid'] === $contentSidReminder)
+                            ?? collect($buttonTemplates ?? [])->first();
+                    @endphp
+                    <button type="button" onclick="toggleReminderBtnMenu(event)" class="w-full px-3 py-2 bg-white hover:bg-slate-50/80 border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-semibold text-slate-900 flex items-center justify-between gap-2 transition-all duration-150 active:scale-[0.99] cursor-pointer text-left">
+                        <span id="reminderBtnSelectLabel" class="truncate">{{ $selectedBtnTpl['label'] ?? 'Tanpa Button (Teks Bebas / Universal)' }}</span>
+                        <svg id="reminderBtnSelectChevron" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ease-out" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="reminderBtnSelectMenu" class="opacity-0 -translate-y-1.5 scale-95 pointer-events-none transition-all duration-200 ease-out origin-top absolute left-3.5 right-3.5 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-1.5 space-y-0.5">
                         @foreach($buttonTemplates ?? [] as $tpl)
-                            <option value="{{ ($tpl['key'] ?? '') === 'none' ? 'none' : ($tpl['content_sid'] ?: ($tpl['key'] ?? '')) }}"
-                                data-has-buttons="{{ !empty($tpl['has_buttons']) ? '1' : '0' }}"
-                                {{ (($tpl['content_sid'] ?? '') === $contentSidReminder && !empty($contentSidReminder)) ? 'selected' : '' }}>
-                                {{ $tpl['label'] ?? 'Template' }}
-                            </option>
+                            @php $tplVal = ($tpl['key'] ?? '') === 'none' ? 'none' : ($tpl['content_sid'] ?: ($tpl['key'] ?? '')); @endphp
+                            <button type="button" onclick="selectReminderBtnOption('{{ $tplVal }}', '{{ addslashes($tpl['label'] ?? 'Template') }}')" class="w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 hover:translate-x-0.5 transition-all duration-150 cursor-pointer flex items-center justify-between">
+                                <span>{{ $tpl['label'] ?? 'Template' }}</span>
+                            </button>
                         @endforeach
-                    </select>
+                    </div>
                     <input type="hidden" id="contentSidInput" value="{{ $contentSidReminder }}">
                 </div>
 
@@ -1394,6 +1403,40 @@
             .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Gagal menghubungi server.' }));
         });
     };
+
+    window.setReminderBtnMenuOpen = function(open) {
+        const menu = document.getElementById('reminderBtnSelectMenu');
+        const chevron = document.getElementById('reminderBtnSelectChevron');
+        if (!menu) return;
+        if (open) {
+            menu.classList.remove('opacity-0', '-translate-y-1.5', 'scale-95', 'pointer-events-none');
+            menu.classList.add('opacity-100', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+            if (chevron) chevron.classList.add('rotate-180');
+        } else {
+            menu.classList.add('opacity-0', '-translate-y-1.5', 'scale-95', 'pointer-events-none');
+            menu.classList.remove('opacity-100', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+            if (chevron) chevron.classList.remove('rotate-180');
+        }
+    };
+
+    window.toggleReminderBtnMenu = function(e) {
+        e.stopPropagation();
+        const menu = document.getElementById('reminderBtnSelectMenu');
+        window.setReminderBtnMenuOpen(menu.classList.contains('pointer-events-none'));
+    };
+
+    window.selectReminderBtnOption = function(val, label) {
+        contentSidInput.value = val;
+        document.getElementById('reminderBtnSelectLabel').textContent = label;
+        window.setReminderBtnMenuOpen(false);
+    };
+
+    document.addEventListener('click', function(e) {
+        const wrap = document.getElementById('reminderBtnSelectWrap');
+        if (wrap && !wrap.contains(e.target)) {
+            window.setReminderBtnMenuOpen(false);
+        }
+    });
 
     window.onReminderButtonTemplateChange = function(select) {
         contentSidInput.value = select.value;
