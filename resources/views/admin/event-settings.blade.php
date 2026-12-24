@@ -4,7 +4,7 @@
 @section('page_title', 'Pengaturan Acara')
 
 @section('content')
-<div class="space-y-6 max-w-5xl">
+<div class="space-y-5 w-full">
 
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
@@ -13,7 +13,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Kustomisasi informasi kegiatan yang tampil di halaman depan pendaftaran (Flyer, Waktu, Lokasi, Dresscode, dan Peta).</p>
         </div>
 
-        <div class="flex items-center space-x-2">
+        <div class="flex items-center gap-2.5 shrink-0">
             <button type="button" onclick="document.getElementById('modalCreateEvent').classList.remove('hidden')" class="btn-3d-blue px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs">
                 <span>+ Tambah Event Baru</span>
             </button>
@@ -211,8 +211,8 @@
                         >
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                        <div class="sm:col-span-5">
                             <label for="event_slug" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
                                 Slug URL Unik
                             </label>
@@ -224,9 +224,9 @@
                                 class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
                             >
                         </div>
-                        <div>
+                        <div class="sm:col-span-4">
                             <label for="registration_quota" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                                Kuota Pendaftaran (Opsional)
+                                Kuota (Opsional)
                             </label>
                             <input 
                                 type="number" 
@@ -238,7 +238,7 @@
                                 class="input-3d w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
                             >
                         </div>
-                        <div class="flex items-end pb-2">
+                        <div class="sm:col-span-3 flex items-center h-[38px]">
                             <label class="inline-flex items-center gap-2 cursor-pointer">
                                 <input type="hidden" name="is_active" value="0">
                                 <input type="checkbox" name="is_active" value="1" {{ ($settings['is_active'] ?? true) ? 'checked' : '' }} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4">
