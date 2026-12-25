@@ -277,7 +277,20 @@
                 copied_tooltip: "Kode berhasil disalin!",
                 req_wa_notice_title: "Konfirmasi via WhatsApp",
                 req_wa_notice_desc: "Permohonan Anda telah tercatat. Notifikasi persetujuan dan tiket kehadiran resmi akan dikirimkan ke WhatsApp Anda setelah disetujui host.",
-                btn_back_to_home: "Kembali ke Beranda"
+                btn_back_to_home: "Kembali ke Beranda",
+                ticket_subtitle: "E-Tiket Presensi",
+                ticket_code_label: "KODE TIKET",
+                ticket_qr_hint: "Tunjukkan QR Code ini pada layar HP Anda kepada petugas meja registrasi saat tiba di lokasi acara.",
+                ticket_status_label: "Status Kehadiran",
+                ticket_status_attended: "Hadir",
+                ticket_status_registered: "Terdaftar (Belum Hadir)",
+                ticket_field_name: "Nama Tamu / Peserta",
+                ticket_field_company: "Instansi / Perusahaan",
+                ticket_field_position: "Jabatan / Posisi",
+                ticket_field_phone: "Nomor WhatsApp",
+                ticket_field_email: "Alamat Email",
+                ticket_btn_print: "Cetak / Simpan PDF",
+                ticket_btn_home: "Beranda Acara"
             },
             en: {
                 header_subtitle: "Executive Roundtable",
@@ -339,7 +352,20 @@
                 copied_tooltip: "Code copied successfully!",
                 req_wa_notice_title: "WhatsApp Notification",
                 req_wa_notice_desc: "Your request has been recorded. Approval notification and official attendance ticket will be sent to your WhatsApp number once approved by the host.",
-                btn_back_to_home: "Back to Home"
+                btn_back_to_home: "Back to Home",
+                ticket_subtitle: "Attendance E-Ticket",
+                ticket_code_label: "TICKET CODE",
+                ticket_qr_hint: "Present this QR Code on your phone screen to the registration desk upon arrival at the venue.",
+                ticket_status_label: "Attendance Status",
+                ticket_status_attended: "Present",
+                ticket_status_registered: "Registered (Not Checked In)",
+                ticket_field_name: "Guest / Participant Name",
+                ticket_field_company: "Company / Organization",
+                ticket_field_position: "Job Title / Position",
+                ticket_field_phone: "WhatsApp Number",
+                ticket_field_email: "Email Address",
+                ticket_btn_print: "Print / Save PDF",
+                ticket_btn_home: "Event Home"
             }
         };
 

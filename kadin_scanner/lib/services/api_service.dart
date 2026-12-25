@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   static const String _baseUrlKey = 'base_url';
-  static const String _defaultBaseUrl = 'http://127.0.0.1:8000';
+  static const String _defaultBaseUrl = 'https://c-level.cyberlabs.co.id';
 
   /// Ambil base URL dari SharedPreferences
   static Future<String> getBaseUrl() async {

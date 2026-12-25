@@ -69,10 +69,10 @@
                 <h1 class="text-sm font-bold tracking-tight text-white uppercase">
                     {{ $eventSettings['title'] ?? 'The Executive Roundtable — Wonderful' }}
                 </h1>
-                <span class="text-[11px] text-slate-400 block mt-0.5">E-Tiket Presensi</span>
+                <span class="text-[11px] text-slate-400 block mt-0.5" data-i18n="ticket_subtitle">E-Tiket Presensi</span>
             </div>
-            <div class="text-right">
-                <span class="text-[10px] text-slate-400 font-mono block">KODE TIKET</span>
+            <div class="text-right whitespace-nowrap shrink-0 ml-3">
+                <span class="text-[10px] text-slate-400 font-mono block" data-i18n="ticket_code_label">KODE TIKET</span>
                 <span class="text-xs font-mono font-bold text-white tracking-wider">{{ $participant->qr_token }}</span>
             </div>
         </div>
@@ -105,7 +105,7 @@
                     </button>
                 </div>
 
-                <p class="text-[11px] text-slate-500 mt-2 max-w-xs leading-relaxed">
+                <p class="text-[11px] text-slate-500 mt-2 max-w-xs leading-relaxed" data-i18n="ticket_qr_hint">
                     Tunjukkan QR Code ini pada layar HP Anda kepada petugas meja registrasi saat tiba di lokasi acara.
                 </p>
             </div>
@@ -113,39 +113,39 @@
             <!-- Status Presensi Flat Solid -->
             @if($participant->status === 'attended')
             <div class="py-2.5 px-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center justify-between font-semibold">
-                <span>Status Kehadiran</span>
-                <span class="font-bold text-emerald-700">Hadir ({{ $participant->attended_at ? $participant->attended_at->timezone('Asia/Jakarta')->format('H:i') . ' WIB' : 'Hadir' }})</span>
+                <span data-i18n="ticket_status_label">Status Kehadiran</span>
+                <span class="font-bold text-emerald-700"><span data-i18n="ticket_status_attended">Hadir</span> ({{ $participant->attended_at ? $participant->attended_at->timezone('Asia/Jakarta')->format('H:i') . ' WIB' : 'Hadir' }})</span>
             </div>
             @else
             <div class="py-2.5 px-3.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl flex items-center justify-between font-semibold">
-                <span>Status Kehadiran</span>
-                <span class="font-bold text-amber-700">Terdaftar (Belum Hadir)</span>
+                <span data-i18n="ticket_status_label">Status Kehadiran</span>
+                <span class="font-bold text-amber-700" data-i18n="ticket_status_registered">Terdaftar (Belum Hadir)</span>
             </div>
             @endif
 
             <!-- Rincian Identitas Peserta -->
             <div class="border border-slate-200 divide-y divide-slate-100 text-xs rounded-xl overflow-hidden shadow-2xs">
                 <div class="py-2.5 px-3.5 bg-slate-50/50 flex justify-between gap-3 items-center">
-                    <span class="font-semibold text-slate-500 text-[11px]">Nama Tamu / Peserta</span>
+                    <span class="font-semibold text-slate-500 text-[11px]" data-i18n="ticket_field_name">Nama Tamu / Peserta</span>
                     <span class="font-bold text-slate-900 text-right">{{ $participant->name }}</span>
                 </div>
                 <div class="py-2.5 px-3.5 flex justify-between gap-3 items-center">
-                    <span class="font-semibold text-slate-500 text-[11px]">Instansi / Perusahaan</span>
+                    <span class="font-semibold text-slate-500 text-[11px]" data-i18n="ticket_field_company">Instansi / Perusahaan</span>
                     <span class="font-medium text-slate-800 text-right">{{ $participant->company ?? '-' }}</span>
                 </div>
                 @if($participant->position)
                 <div class="py-2.5 px-3.5 bg-slate-50/50 flex justify-between gap-3 items-center">
-                    <span class="font-semibold text-slate-500 text-[11px]">Jabatan / Posisi</span>
+                    <span class="font-semibold text-slate-500 text-[11px]" data-i18n="ticket_field_position">Jabatan / Posisi</span>
                     <span class="font-medium text-slate-800 text-right">{{ $participant->position }}</span>
                 </div>
                 @endif
                 <div class="py-2.5 px-3.5 flex justify-between gap-3 items-center">
-                    <span class="font-semibold text-slate-500 text-[11px]">Nomor WhatsApp</span>
+                    <span class="font-semibold text-slate-500 text-[11px]" data-i18n="ticket_field_phone">Nomor WhatsApp</span>
                     <span class="font-mono font-medium text-slate-800 text-right">{{ $participant->phone }}</span>
                 </div>
                 @if($participant->email)
                 <div class="py-2.5 px-3.5 bg-slate-50/50 flex justify-between gap-3 items-center">
-                    <span class="font-semibold text-slate-500 text-[11px]">Alamat Email</span>
+                    <span class="font-semibold text-slate-500 text-[11px]" data-i18n="ticket_field_email">Alamat Email</span>
                     <span class="font-medium text-slate-800 text-right">{{ $participant->email }}</span>
                 </div>
                 @endif
@@ -163,13 +163,13 @@
                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
-                <span>Cetak / Simpan PDF</span>
+                <span data-i18n="ticket_btn_print">Cetak / Simpan PDF</span>
             </button>
             <a 
                 href="{{ route('home') }}" 
                 class="btn-3d-light py-2.5 px-4 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-300 transition-all flex items-center justify-center gap-1.5 cursor-pointer text-center"
             >
-                <span>Beranda Acara</span>
+                <span data-i18n="ticket_btn_home">Beranda Acara</span>
             </a>
         </div>
 
