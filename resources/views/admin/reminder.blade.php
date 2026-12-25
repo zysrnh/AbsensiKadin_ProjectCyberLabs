@@ -522,34 +522,40 @@
         
         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Daftar Tamu & Respon Kehadiran</h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Pilih tamu untuk blast reminder massal atau filter berdasarkan konfirmasi hadir/batal.</p>
+                <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="rem_table_title">Daftar Tamu & Respon Kehadiran</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="rem_table_subtitle">Pilih tamu untuk blast reminder massal atau filter berdasarkan konfirmasi hadir/batal.</p>
             </div>
 
             <!-- Filter Status Tab & Search -->
             <div class="flex flex-wrap items-center gap-2">
                 <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
-                    <button type="button" onclick="setRsvpFilter('all')" id="tabFilterAll" class="px-3 py-1 font-bold rounded-lg bg-white text-slate-900 shadow-2xs">
-                        Semua ({{ $totalPeserta }})
+                    <button type="button" onclick="setRsvpFilter('all')" id="tabFilterAll" class="px-3 py-1 font-bold rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer">
+                        <span data-i18n="rem_tab_all">Semua</span> ({{ $totalPeserta }})
                     </button>
-                    <button type="button" onclick="setRsvpFilter('pending')" id="tabFilterPending" class="px-3 py-1 font-semibold rounded-lg text-slate-600 hover:text-slate-900">
-                        Belum Respon ({{ $totalPending }})
+                    <button type="button" onclick="setRsvpFilter('pending')" id="tabFilterPending" class="px-3 py-1 font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">
+                        <span data-i18n="rem_tab_pending">Belum Respon</span> ({{ $totalPending }})
                     </button>
-                    <button type="button" onclick="setRsvpFilter('confirmed_yes')" id="tabFilterYes" class="px-3 py-1 font-semibold rounded-lg text-slate-600 hover:text-slate-900">
-                        Hadir ({{ $totalHadir }})
+                    <button type="button" onclick="setRsvpFilter('confirmed_yes')" id="tabFilterYes" class="px-3 py-1 font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">
+                        <span data-i18n="rem_tab_yes">Hadir</span> ({{ $totalHadir }})
                     </button>
-                    <button type="button" onclick="setRsvpFilter('confirmed_no')" id="tabFilterNo" class="px-3 py-1 font-semibold rounded-lg text-slate-600 hover:text-slate-900">
-                        Batal ({{ $totalBatal }})
+                    <button type="button" onclick="setRsvpFilter('confirmed_no')" id="tabFilterNo" class="px-3 py-1 font-semibold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">
+                        <span data-i18n="rem_tab_no">Batal</span> ({{ $totalBatal }})
                     </button>
                 </div>
 
-                <input 
-                    type="text" 
-                    id="searchGuestInput" 
-                    placeholder="Cari nama / instansi..." 
-                    class="input-3d px-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
-                    oninput="filterGuestTable()"
-                >
+                <div class="relative">
+                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="searchGuestInput" 
+                        placeholder="Cari nama / instansi..." 
+                        data-i18n-placeholder="rem_search_placeholder"
+                        class="input-3d pl-9 pr-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+                        oninput="filterGuestTable()"
+                    >
+                </div>
             </div>
         </div>
 
@@ -570,7 +576,7 @@
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
-                    <span>Kirim Email ke (<span id="bulkEmailCountNum">0</span>) Peserta</span>
+                    <span><span data-i18n="inv_btn_send_email">Kirim Email</span> (<span id="bulkEmailCountNum">0</span>)</span>
                 </button>
 
                 <button 
@@ -578,12 +584,12 @@
                     id="btnBulkTwilio" 
                     onclick="sendBulkTwilio()" 
                     disabled
-                    class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all disabled:opacity-40 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    class="btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl border border-blue-600 transition-all disabled:bg-slate-200 disabled:text-slate-400 disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    <span>Kirim WhatsApp ke (<span id="bulkCountNum">0</span>) Peserta</span>
+                    <span><span data-i18n="inv_btn_send_wa">Kirim WhatsApp</span> (<span id="bulkCountNum">0</span>)</span>
                 </button>
             </div>
         </div>
@@ -601,10 +607,11 @@
                                 onchange="toggleSelectAll(this)"
                             >
                         </th>
-                        <th class="p-3">Nama Tamu & Instansi</th>
-                        <th class="p-3">WhatsApp</th>
-                        <th class="p-3 text-center">Status Konfirmasi</th>
-                        <th class="p-3 text-right">Aksi Cepat</th>
+                        <th class="p-3" data-i18n="inv_th_name">Nama & Instansi</th>
+                        <th class="p-3" data-i18n="th_industry">Industri</th>
+                        <th class="p-3" data-i18n="inv_th_contact">Kontak (WA & Email)</th>
+                        <th class="p-3 text-center" data-i18n="rem_th_rsvp">Status Konfirmasi</th>
+                        <th class="p-3 text-right" data-i18n="inv_th_action">Aksi Cepat</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700 bg-white" id="guestTableBody">
@@ -622,8 +629,17 @@
                                 <strong class="text-slate-900 block font-bold leading-tight">{{ $p->name }}</strong>
                                 <span class="text-[11px] text-slate-500">{{ $p->position }} - {{ $p->company }}</span>
                             </td>
+                            <td class="p-3 text-[11px] text-slate-700">
+                                <span class="font-semibold block">{{ $p->industry ?: '-' }}</span>
+                                @if(!empty($p->sub_industry))
+                                    <span class="text-[10px] text-slate-400 block">{{ $p->sub_industry }}</span>
+                                @endif
+                            </td>
                             <td class="p-3 font-mono text-[11px] text-slate-800">
-                                {{ $p->phone }}
+                                <span class="block">{{ $p->phone }}</span>
+                                @if(!empty($p->email))
+                                    <span class="font-sans text-[10px] text-slate-500 block">{{ $p->email }}</span>
+                                @endif
                             </td>
                             <td class="p-3 text-center">
                                 @if($p->rsvp_status === 'confirmed_yes')
@@ -668,7 +684,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="p-8 text-center text-slate-400 text-xs">
+                            <td colspan="6" class="p-8 text-center text-slate-400 text-xs" data-i18n="rem_empty">
                                 Belum ada data peserta terdaftar.
                             </td>
                         </tr>

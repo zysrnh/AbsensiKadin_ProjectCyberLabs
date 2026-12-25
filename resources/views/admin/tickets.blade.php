@@ -323,153 +323,7 @@
 
             </div>
 
-            <!-- Card 2: Daftar Peserta & Tiket QR Terdaftar -->
-            <div class="card-3d p-5 space-y-4">
-                <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Peserta Terdaftar</h2>
-                            <span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-full border border-slate-200 font-mono">
-                                {{ $participants->count() }} Peserta
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-400">Pilih peserta untuk mengirimkan tiket via Twilio atau klik untuk preview.</p>
-                    </div>
-
-                    <!-- Input Filter Cari Cepat -->
-                    <div class="w-full sm:w-64">
-                        <input 
-                            type="text" 
-                            id="searchParticipantInput" 
-                            placeholder="Cari nama / token / instansi..." 
-                            class="input-3d w-full px-3.5 py-2 bg-slate-50 border border-slate-200 text-xs rounded-xl focus:outline-none focus:border-blue-600 focus:bg-white"
-                            oninput="filterParticipantTable()"
-                        >
-                    </div>
-                </div>
-
-                <!-- Checkbox Toolbar & Bulk Action -->
-                <div class="p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 w-full sm:w-auto">
-                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
-                            <input 
-                                type="checkbox" 
-                                id="selectAllParticipantCheckbox" 
-                                onchange="toggleSelectAllParticipants(this)" 
-                                class="rounded-sm border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
-                            >
-                            <span>Pilih Semua Peserta</span>
-                        </label>
-                        <span class="text-slate-300">|</span>
-                        <span id="selectedTicketBadge" class="text-xs font-medium text-slate-500">
-                            0 peserta dipilih
-                        </span>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                        <!-- Tombol Kirim Email Massal -->
-                        <button 
-                            type="button" 
-                            id="btnBulkTicketEmail" 
-                            onclick="sendBulkTicketEmail()" 
-                            disabled
-                            class="w-full sm:w-auto btn-3d-dark px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl border border-slate-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                        >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
-                            <span>Kirim Email (<span id="bulkTicketEmailNum">0</span>)</span>
-                        </button>
-
-                        <!-- Tombol Kirim WhatsApp Massal -->
-                        <button 
-                            type="button" 
-                            id="btnBulkTicketTwilio" 
-                            onclick="sendBulkTicketTwilio()" 
-                            disabled
-                            class="w-full sm:w-auto btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl border border-blue-600 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                        >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                            <span>Kirim WhatsApp (<span id="bulkTicketNum">0</span>)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tabel Daftar Peserta -->
-                <div class="overflow-x-auto border border-slate-200/80 rounded-xl max-h-[360px] overflow-y-auto">
-                    <table class="w-full text-left text-xs text-slate-700 divide-y divide-slate-200">
-                        <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 uppercase tracking-wider sticky top-0 z-10 shadow-2xs">
-                            <tr>
-                                <th scope="col" class="w-10 px-3 py-2.5 text-center">
-                                    &bull;
-                                </th>
-                                <th scope="col" class="px-3.5 py-2.5">Nama & Jabatan</th>
-                                <th scope="col" class="px-3 py-2.5">Kode Tiket</th>
-                                <th scope="col" class="px-3 py-2.5">WhatsApp</th>
-                                <th scope="col" class="px-3 py-2.5 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="participantTableBody" class="divide-y divide-slate-100 bg-white">
-                            @forelse($participants as $p)
-                            <tr class="hover:bg-slate-50 transition-colors participant-row" 
-                                data-name="{{ strtolower($p->name) }}" 
-                                data-company="{{ strtolower($p->company ?? '') }}" 
-                                data-token="{{ strtolower($p->qr_token) }}"
-                            >
-                                <td class="px-3 py-2.5 text-center">
-                                    <input 
-                                        type="checkbox" 
-                                        value="{{ $p->id }}" 
-                                        class="ticket-checkbox rounded-sm border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
-                                        onchange="onTicketCheckboxChange()"
-                                    >
-                                </td>
-                                <td class="px-3.5 py-2.5">
-                                    <span class="font-bold text-slate-900 block leading-tight">{{ $p->name }}</span>
-                                    <span class="text-[11px] text-slate-500">{{ $p->company ?? '-' }} &bull; {{ $p->position ?? '-' }}</span>
-                                </td>
-                                <td class="px-3 py-2.5 font-mono text-slate-900 font-bold text-[11px]">
-                                    <span class="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md">
-                                        {{ $p->qr_token }}
-                                    </span>
-                                </td>
-                                <td class="px-3 py-2.5 font-mono text-slate-700 text-[11px]">
-                                    {{ $p->phone }}
-                                </td>
-                                <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
-                                    <button 
-                                        type="button" 
-                                        onclick="pickParticipantToEditor('{{ addslashes($p->name) }}', '{{ $p->phone }}', '{{ addslashes($p->company ?? '') }}', '{{ addslashes($p->position ?? '') }}', '{{ $p->qr_token }}')" 
-                                        title="Muat data ke form editor"
-                                        class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[10px] rounded-lg border border-slate-200 transition cursor-pointer"
-                                    >
-                                        Pilih
-                                    </button>
-                                    <button 
-                                        type="button" 
-                                        onclick="directTicketWaWeb('{{ addslashes($p->name) }}', '{{ $p->phone }}', '{{ addslashes($p->company ?? '') }}', '{{ addslashes($p->position ?? '') }}', '{{ $p->qr_token }}')" 
-                                        title="Kirim via WhatsApp Web"
-                                        class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] rounded-lg transition cursor-pointer shadow-2xs"
-                                    >
-                                        WA Web
-                                    </button>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs">
-                                    Belum ada data peserta terdaftar di database.
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
+</div>
 
         <!-- Kolom Kanan: Live Preview WhatsApp (5 cols) -->
         <div class="lg:col-span-5 sticky top-20">
@@ -553,6 +407,168 @@
 
     </div>
 
+
+            <!-- Card 2: Daftar Peserta & Tiket QR Terdaftar -->
+            <div class="card-3d p-5 space-y-4">
+                <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="inv_tab_participants">Peserta Terdaftar</h2>
+                            <span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-full border border-slate-200 font-mono">
+                                {{ $participants->count() }} <span data-i18n="tkt_unit_participants">Peserta</span>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400" data-i18n="tkt_table_subtitle">Pilih peserta untuk mengirimkan tiket via Twilio atau klik untuk preview.</p>
+                    </div>
+
+                    <!-- Input Filter Cari Cepat -->
+                    <div class="w-full sm:w-72 relative">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="searchParticipantInput" 
+                            placeholder="Cari nama / token / instansi..." 
+                            data-i18n-placeholder="tkt_search_placeholder"
+                            class="input-3d w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 text-xs rounded-xl focus:outline-none focus:border-blue-600 focus:bg-white"
+                            oninput="filterParticipantTable()"
+                        >
+                    </div>
+                </div>
+
+                <!-- Checkbox Toolbar & Bulk Action -->
+                <div class="p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
+                            <input 
+                                type="checkbox" 
+                                id="selectAllParticipantCheckbox" 
+                                onchange="toggleSelectAllParticipants(this)" 
+                                class="rounded-sm border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                            >
+                            <span data-i18n="tkt_select_all">Pilih Semua Peserta</span>
+                        </label>
+                        <span class="text-slate-300">|</span>
+                        <span id="selectedTicketBadge" class="text-xs font-medium text-slate-500">
+                            0 peserta dipilih
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <!-- Tombol Kirim Email Massal -->
+                        <button 
+                            type="button" 
+                            id="btnBulkTicketEmail" 
+                            onclick="sendBulkTicketEmail()" 
+                            disabled
+                            class="w-full sm:w-auto btn-3d-dark px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl border border-slate-900 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span><span data-i18n="inv_btn_send_email">Kirim Email</span> (<span id="bulkTicketEmailNum">0</span>)</span>
+                        </button>
+
+                        <!-- Tombol Kirim WhatsApp Massal -->
+                        <button 
+                            type="button" 
+                            id="btnBulkTicketTwilio" 
+                            onclick="sendBulkTicketTwilio()" 
+                            disabled
+                            class="w-full sm:w-auto btn-3d-blue px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl border border-blue-600 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            <span><span data-i18n="inv_btn_send_wa">Kirim WhatsApp</span> (<span id="bulkTicketNum">0</span>)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Daftar Peserta -->
+                <div class="overflow-x-auto border border-slate-200/80 rounded-xl max-h-[360px] overflow-y-auto">
+                    <table class="w-full text-left text-xs text-slate-700 divide-y divide-slate-200">
+                        <thead class="bg-slate-50 text-[11px] font-bold text-slate-700 uppercase tracking-wider sticky top-0 z-10 shadow-2xs">
+                            <tr>
+                                <th scope="col" class="w-10 px-3 py-2.5 text-center">
+                                    &bull;
+                                </th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="inv_th_name">Nama & Instansi</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="th_industry">Industri</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="tkt_th_code">Kode Tiket</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="inv_th_contact">Kontak (WA & Email)</th>
+                                <th scope="col" class="px-3.5 py-2.5 text-right" data-i18n="inv_th_action">Aksi Cepat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="participantTableBody" class="divide-y divide-slate-100 bg-white">
+                            @forelse($participants as $p)
+                            <tr class="hover:bg-slate-50 transition-colors participant-row" 
+                                data-name="{{ strtolower($p->name) }}" 
+                                data-company="{{ strtolower($p->company ?? '') }}" 
+                                data-token="{{ strtolower($p->qr_token) }}"
+                            >
+                                <td class="px-3 py-2.5 text-center">
+                                    <input 
+                                        type="checkbox" 
+                                        value="{{ $p->id }}" 
+                                        class="ticket-checkbox rounded-sm border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                                        onchange="onTicketCheckboxChange()"
+                                    >
+                                </td>
+                                <td class="px-3.5 py-2.5">
+                                    <span class="font-bold text-slate-900 block leading-tight">{{ $p->name }}</span>
+                                    <span class="text-[11px] text-slate-500">{{ $p->company ?? '-' }} &bull; {{ $p->position ?? '-' }}</span>
+                                </td>
+                                <td class="px-3.5 py-2.5 text-[11px] text-slate-700">
+                                    <span class="font-semibold block">{{ $p->industry ?: '-' }}</span>
+                                    @if(!empty($p->sub_industry))
+                                        <span class="text-[10px] text-slate-400 block">{{ $p->sub_industry }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-3.5 py-2.5 font-mono text-slate-900 font-bold text-[11px]">
+                                    <span class="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md">
+                                        {{ $p->qr_token }}
+                                    </span>
+                                </td>
+                                <td class="px-3.5 py-2.5 font-mono text-slate-700 text-[11px]">
+                                    <span class="block">{{ $p->phone }}</span>
+                                    @if(!empty($p->email))
+                                        <span class="font-sans text-[10px] text-slate-500 block">{{ $p->email }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+                                    <button 
+                                        type="button" 
+                                        onclick="pickParticipantToEditor('{{ addslashes($p->name) }}', '{{ $p->phone }}', '{{ addslashes($p->company ?? '') }}', '{{ addslashes($p->position ?? '') }}', '{{ $p->qr_token }}')" 
+                                        title="Muat data ke form editor"
+                                        class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[10px] rounded-lg border border-slate-200 transition cursor-pointer"
+                                    >
+                                        Pilih
+                                    </button>
+                                    <button 
+                                        type="button" 
+                                        onclick="directTicketWaWeb('{{ addslashes($p->name) }}', '{{ $p->phone }}', '{{ addslashes($p->company ?? '') }}', '{{ addslashes($p->position ?? '') }}', '{{ $p->qr_token }}')" 
+                                        title="Kirim via WhatsApp Web"
+                                        class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] rounded-lg transition cursor-pointer shadow-2xs"
+                                    >
+                                        WA Web
+                                    </button>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-8 text-center text-slate-400 text-xs" data-i18n="tkt_empty">
+                                    Belum ada data peserta terdaftar di database.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        
 </div>
 
 <!-- Modal Cropper Gambar Flyer Tiket -->

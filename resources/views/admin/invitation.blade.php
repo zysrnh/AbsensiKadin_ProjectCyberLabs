@@ -375,6 +375,73 @@
 
             </div>
 
+</div>
+
+        <!-- Kolom Kanan: Live Mockup Chat WhatsApp -->
+        <div class="lg:col-span-5 sticky top-20">
+            <div class="card-3d overflow-hidden">
+                
+                <!-- Mockup Phone Header WA -->
+                <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center p-1 font-bold text-xs uppercase">
+                            <img src="{{ asset('images/wonderful-logo.png') }}" alt="Wonderful" class="w-5 h-5 object-contain">
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold block leading-tight">WONDERFUL 2026</span>
+                            <span class="text-[10px] text-emerald-200">Online &bull; Undangan Resmi</span>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold text-white/90 bg-black/20 px-2 py-0.5 rounded-full">
+                        Live Preview
+                    </span>
+                </div>
+
+                <!-- Mockup Chat Wallpaper / Background -->
+                <div class="bg-[#efeae2] p-4 min-h-[460px] max-h-[580px] overflow-y-auto space-y-3 font-sans text-xs">
+                    
+                    <div class="text-center">
+                        <span class="px-2.5 py-0.5 bg-white/85 text-slate-500 text-[10px] font-semibold rounded-full shadow-2xs inline-block">
+                            HARI INI
+                        </span>
+                    </div>
+
+                    <!-- Chat Bubble Masuk -->
+                    <div class="max-w-[92%] bg-white rounded-2xl rounded-tl-sm shadow-xs p-3.5 space-y-2.5 border border-slate-200/50">
+                        
+                        <!-- Flyer Image Attachment in WA Chat Bubble (Clean, no text overlay) -->
+                        <div id="previewFlyerBubble" class="{{ !empty($eventFlyerUrl) ? '' : 'hidden' }} -mx-1.5 -mt-1.5 mb-2.5 rounded-xl overflow-hidden border border-slate-200/60 bg-slate-100 relative group">
+                            <img id="previewFlyerImg" src="{{ $eventFlyerUrl ?: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1000&q=80' }}" alt="Flyer Acara" class="w-full h-auto max-h-[280px] object-cover">
+                        </div>
+
+                        <!-- Text Body Message Live -->
+                        <div id="previewInvitationBody" class="text-xs text-slate-800 whitespace-pre-line leading-relaxed font-sans">
+                            <!-- Diisi via JavaScript -->
+                        </div>
+
+                        <!-- Chat Timestamp & Double Checkmarks -->
+                        <div class="flex items-center justify-end space-x-1 text-[10px] text-slate-400 pt-1">
+                            <span>{{ date('H:i') }}</span>
+                            <svg class="w-3.5 h-3.5 text-blue-500 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7m-14 4l4 4L19 7" />
+                            </svg>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Mockup Chat Input Footer -->
+                <div class="bg-slate-50 border-t border-slate-200 p-3 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Pratinjau tampilan pesan yang diterima tamu di WhatsApp</span>
+                    <span class="font-mono text-slate-400">WhatsApp App</span>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
             <!-- Card: Database Calon Tamu Undangan & Blast Massal -->
             <div class="card-3d p-4 sm:p-5 space-y-3.5">
                 <!-- Header Card: Judul & Action Buttons -->
@@ -740,72 +807,7 @@
                 </div>
 
         </div>
-        </div>
-
-        <!-- Kolom Kanan: Live Mockup Chat WhatsApp -->
-        <div class="lg:col-span-5 sticky top-20">
-            <div class="card-3d overflow-hidden">
-                
-                <!-- Mockup Phone Header WA -->
-                <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between">
-                    <div class="flex items-center space-x-2.5">
-                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center p-1 font-bold text-xs uppercase">
-                            <img src="{{ asset('images/wonderful-logo.png') }}" alt="Wonderful" class="w-5 h-5 object-contain">
-                        </div>
-                        <div>
-                            <span class="text-xs font-bold block leading-tight">WONDERFUL 2026</span>
-                            <span class="text-[10px] text-emerald-200">Online &bull; Undangan Resmi</span>
-                        </div>
-                    </div>
-                    <span class="text-[10px] font-bold text-white/90 bg-black/20 px-2 py-0.5 rounded-full">
-                        Live Preview
-                    </span>
-                </div>
-
-                <!-- Mockup Chat Wallpaper / Background -->
-                <div class="bg-[#efeae2] p-4 min-h-[460px] max-h-[580px] overflow-y-auto space-y-3 font-sans text-xs">
-                    
-                    <div class="text-center">
-                        <span class="px-2.5 py-0.5 bg-white/85 text-slate-500 text-[10px] font-semibold rounded-full shadow-2xs inline-block">
-                            HARI INI
-                        </span>
-                    </div>
-
-                    <!-- Chat Bubble Masuk -->
-                    <div class="max-w-[92%] bg-white rounded-2xl rounded-tl-sm shadow-xs p-3.5 space-y-2.5 border border-slate-200/50">
-                        
-                        <!-- Flyer Image Attachment in WA Chat Bubble (Clean, no text overlay) -->
-                        <div id="previewFlyerBubble" class="{{ !empty($eventFlyerUrl) ? '' : 'hidden' }} -mx-1.5 -mt-1.5 mb-2.5 rounded-xl overflow-hidden border border-slate-200/60 bg-slate-100 relative group">
-                            <img id="previewFlyerImg" src="{{ $eventFlyerUrl ?: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1000&q=80' }}" alt="Flyer Acara" class="w-full h-auto max-h-[280px] object-cover">
-                        </div>
-
-                        <!-- Text Body Message Live -->
-                        <div id="previewInvitationBody" class="text-xs text-slate-800 whitespace-pre-line leading-relaxed font-sans">
-                            <!-- Diisi via JavaScript -->
-                        </div>
-
-                        <!-- Chat Timestamp & Double Checkmarks -->
-                        <div class="flex items-center justify-end space-x-1 text-[10px] text-slate-400 pt-1">
-                            <span>{{ date('H:i') }}</span>
-                            <svg class="w-3.5 h-3.5 text-blue-500 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7m-14 4l4 4L19 7" />
-                            </svg>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Mockup Chat Input Footer -->
-                <div class="bg-slate-50 border-t border-slate-200 p-3 flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Pratinjau tampilan pesan yang diterima tamu di WhatsApp</span>
-                    <span class="font-mono text-slate-400">WhatsApp App</span>
-                </div>
-
-            </div>
-        </div>
-
-    </div>
-
+        
 </div>
 
 <!-- Modal 1: Tambah Calon Tamu Satuan -->
