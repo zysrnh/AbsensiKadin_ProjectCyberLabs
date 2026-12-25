@@ -316,8 +316,8 @@
                     @include('admin.partials.locked-header')
                     <textarea 
                         id="invitationTextArea" 
-                        rows="10" 
-                        class="input-3d w-full px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
+                        rows="14" 
+                        class="input-3d w-full min-h-[260px] px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
                         oninput="onMessageInput()"
                     ></textarea>
                     @include('admin.partials.locked-footer')
@@ -485,7 +485,7 @@
                                 type="text" 
                                 id="searchGuestInput" 
                                 placeholder="Cari nama, instansi, industri..." 
-                                class="w-full pl-8.5 pr-3 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 rounded-lg focus:outline-none focus:border-blue-600 focus:bg-white transition"
+                                class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 rounded-lg focus:outline-none focus:border-blue-600 focus:bg-white transition"
                                 oninput="filterGuestTable()"
                             >
                         </div>
@@ -724,6 +724,7 @@
                 </div>
             </div>
 
+        </div>
         </div>
 
         <!-- Kolom Kanan: Live Mockup Chat WhatsApp -->

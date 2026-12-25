@@ -358,8 +358,8 @@
                     @include('admin.partials.locked-header')
                     <textarea 
                         id="reminderTextArea" 
-                        rows="10" 
-                        class="input-3d w-full px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
+                        rows="14" 
+                        class="input-3d w-full min-h-[260px] px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
                         oninput="onMessageInput()"
                     ></textarea>
                     @include('admin.partials.locked-footer')

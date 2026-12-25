@@ -269,8 +269,8 @@
                     @include('admin.partials.locked-header')
                     <textarea 
                         id="ticketTextArea" 
-                        rows="8" 
-                        class="input-3d w-full px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
+                        rows="13" 
+                        class="input-3d w-full min-h-[240px] px-4 py-3 bg-white border border-slate-200 rounded-none text-xs font-mono text-slate-900 leading-relaxed focus:outline-none focus:border-blue-600 transition-all"
                         oninput="onTicketTextManualInput()"
                     ></textarea>
                     @include('admin.partials.locked-footer')
