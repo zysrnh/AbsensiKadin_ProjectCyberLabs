@@ -219,8 +219,8 @@
             <div class="card-3d p-5 space-y-4">
                 <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Generator Undangan Tamu</h2>
-                        <p class="text-[11px] text-slate-400">Sesuaikan target penerima dan isi pesan sebelum dibagikan.</p>
+                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="inv_gen_title">Generator Undangan Tamu</h2>
+                        <p class="text-[11px] text-slate-400" data-i18n="inv_gen_subtitle">Sesuaikan target penerima dan isi pesan sebelum dibagikan.</p>
                     </div>
                     <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200/80 font-mono">
                         Pesan Registrasi
@@ -231,7 +231,7 @@
                     <!-- Nama Tamu / Penerima -->
                     <div>
                         <label for="guestNameInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Nama Tamu / Penerima <span class="text-rose-500">*</span>
+                            <span data-i18n="ed_guest_name">Nama Tamu / Penerima</span> <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="text" 
@@ -246,7 +246,7 @@
                     <!-- Nomor WhatsApp -->
                     <div>
                         <label for="guestPhoneInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Nomor WhatsApp <span class="text-slate-400 font-normal">(opsional untuk salin)</span>
+                            <span data-i18n="ed_wa_number">Nomor WhatsApp</span> <span class="text-slate-400 font-normal" data-i18n="ed_wa_optional">(opsional untuk salin)</span>
                         </label>
                         <input 
                             type="tel" 
@@ -268,7 +268,7 @@
                 <!-- Helper Variabel Cepat (Collapsible) -->
                 <div>
                     <button type="button" onclick="document.getElementById('invVarChips').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer flex items-center gap-1">
-                        <span>Sisipkan Variabel Otomatis +</span>
+                        <span data-i18n="ed_insert_vars">Sisipkan Variabel Otomatis +</span>
                     </button>
                     <div id="invVarChips" class="hidden mt-2">
                     <div class="flex flex-wrap gap-1.5">
@@ -307,9 +307,9 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="invitationTextArea" class="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                            Isi Pesan WhatsApp Undangan <span class="text-rose-500">*</span>
+                            <span data-i18n="inv_body_label">Isi Pesan WhatsApp Undangan</span> <span class="text-rose-500">*</span>
                         </label>
-                        <button type="button" onclick="resetToDefaultTemplate()" class="text-[11px] font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer">
+                        <button type="button" onclick="resetToDefaultTemplate()" class="text-[11px] font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer" data-i18n="ed_reset_tpl">
                             Reset ke template asal
                         </button>
                     </div>
@@ -322,7 +322,7 @@
                     ></textarea>
                     @include('admin.partials.locked-footer')
                     <div class="mt-1.5 text-[11px] text-slate-500 flex items-center justify-between">
-                        <span>Tautan registrasi: <strong class="text-slate-800 font-mono">{{ $eventSettings['link_form'] }}</strong></span>
+                        <span><span data-i18n="inv_reg_link_label">Tautan registrasi:</span> <strong class="text-slate-800 font-mono">{{ $eventSettings['link_form'] }}</strong></span>
                         <span id="charCount" class="font-mono text-slate-400">0 karakter</span>
                     </div>
                 </div>
@@ -432,7 +432,7 @@
 
                 <!-- Mockup Chat Input Footer -->
                 <div class="bg-slate-50 border-t border-slate-200 p-3 flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Pratinjau tampilan pesan yang diterima tamu di WhatsApp</span>
+                    <span data-i18n="ed_preview_footer">Pratinjau tampilan pesan yang diterima tamu di WhatsApp</span>
                     <span class="font-mono text-slate-400">WhatsApp App</span>
                 </div>
 

@@ -230,7 +230,7 @@
                 <!-- Helper Variabel Cepat (Collapsible) -->
                 <div>
                     <button type="button" onclick="document.getElementById('ticketVarChips').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer flex items-center gap-1">
-                        <span>Sisipkan Variabel Otomatis +</span>
+                        <span data-i18n="ed_insert_vars">Sisipkan Variabel Otomatis +</span>
                     </button>
                     <div id="ticketVarChips" class="hidden mt-2">
                     <div class="flex flex-wrap gap-1.5">
@@ -260,9 +260,9 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="ticketTextArea" class="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                            Isi Pesan WhatsApp Tiket <span class="text-rose-500">*</span>
+                            <span data-i18n="tkt_body_label">Isi Pesan WhatsApp Tiket</span> <span class="text-rose-500">*</span>
                         </label>
-                        <button type="button" onclick="resetToDefaultTicketTemplate()" class="text-[11px] font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer">
+                        <button type="button" onclick="resetToDefaultTicketTemplate()" class="text-[11px] font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer" data-i18n="ed_reset_tpl">
                             Reset ke template asal
                         </button>
                     </div>
@@ -275,7 +275,7 @@
                     ></textarea>
                     @include('admin.partials.locked-footer')
                     <div class="mt-1.5 text-[11px] text-slate-500 flex items-center justify-between">
-                        <span>Pesan menyertakan link tiket web & gambar media via Twilio</span>
+                        <span data-i18n="tkt_media_hint">Pesan menyertakan link tiket web & gambar media via Twilio</span>
                         <span id="ticketCharCount" class="font-mono text-slate-400">0 karakter</span>
                     </div>
                 </div>
@@ -292,7 +292,7 @@
                         <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                         </svg>
-                        <span>Salin Pesan Tiket</span>
+                        <span data-i18n="tkt_copy_btn">Salin Pesan Tiket</span>
                     </button>
 
                     <!-- 2. Buka WA Web -->
@@ -304,7 +304,7 @@
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.35.49 1.199.533 1.286.044.087.073.189.014.305-.058.115-.087.188-.173.289l-.26.309c-.087.095-.179.199-.077.375.101.173.454.747.973 1.21 0.672.6 1.238.788 1.413.875.174.087.276.073.377-.044.101-.116.433-.506.549-.68.116-.173.232-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.044.072.044.419-.1.824z" />
                         </svg>
-                        <span>Buka WhatsApp Web</span>
+                        <span data-i18n="ed_open_wa_web">Buka WhatsApp Web</span>
                     </button>
 
                     <!-- 3. Blast Twilio -->
@@ -316,7 +316,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
-                        <span>Kirim WhatsApp</span>
+                        <span data-i18n="ed_send_wa">Kirim WhatsApp</span>
                     </button>
 
                 </div>

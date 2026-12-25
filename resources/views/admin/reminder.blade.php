@@ -265,7 +265,7 @@
                     <!-- Nama Peserta Uji Coba -->
                     <div>
                         <label for="reminderNameInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Nama Peserta <span class="text-rose-500">*</span>
+                            <span data-i18n="ed_participant_name">Nama Peserta</span> <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="text" 
@@ -278,7 +278,7 @@
 
                     <!-- Nomor WhatsApp -->
                     <div>
-                        <label for="reminderPhoneInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="reminderPhoneInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="ed_wa_number">
                             Nomor WhatsApp
                         </label>
                         <input 
@@ -302,7 +302,7 @@
                 <!-- Helper Variabel Cepat (Collapsible) -->
                 <div>
                     <button type="button" onclick="document.getElementById('reminderVarChips').classList.toggle('hidden')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer flex items-center gap-1">
-                        <span>Sisipkan Variabel Otomatis +</span>
+                        <span data-i18n="ed_insert_vars">Sisipkan Variabel Otomatis +</span>
                     </button>
                     <div id="reminderVarChips" class="hidden mt-2">
                     <div class="flex flex-wrap gap-1.5">
@@ -338,7 +338,7 @@
                 </div>
 
                 <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-[11px] text-slate-600 font-medium">Sisipkan Link Lampiran (Event Deck / Perubahan Rundown):</span>
+                    <span class="text-[11px] text-slate-600 font-medium" data-i18n="rem_attach_label">Sisipkan Link Lampiran (Event Deck / Perubahan Rundown):</span>
                     <label class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition-all active:scale-95">
                         <span>+ Upload Attachment</span>
                         <input type="file" id="reminderAttachmentInput" accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadReminderAttachment(this)">
@@ -349,9 +349,9 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="reminderTextArea" class="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                            Isi Pesan WhatsApp Reminder <span class="text-rose-500">*</span>
+                            <span data-i18n="rem_body_label">Isi Pesan WhatsApp Reminder</span> <span class="text-rose-500">*</span>
                         </label>
-                        <button type="button" onclick="saveAsDefaultTemplate()" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">
+                        <button type="button" onclick="saveAsDefaultTemplate()" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer" data-i18n="ed_save_main_tpl">
                             Simpan Sebagai Template Utama
                         </button>
                     </div>
@@ -371,7 +371,7 @@
 
                 <!-- Pilihan Tombol Konfirmasi WhatsApp (Custom Dropdown + Micro Animation) -->
                 <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative" id="reminderBtnSelectWrap">
-                    <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider" data-i18n="rem_btn_opt_label">
                         Tombol Konfirmasi di WhatsApp (Opsional)
                     </label>
                     @php
@@ -407,7 +407,7 @@
                         <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                         </svg>
-                        <span>Salin Pesan</span>
+                        <span data-i18n="ed_copy_msg">Salin Pesan</span>
                     </button>
 
                     <!-- 2. Buka WA Web -->
@@ -419,7 +419,7 @@
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.179 1.564 5.926l-1.632 5.962 6.136-1.61c1.706.93 3.659 1.464 5.732 1.464 6.627 0 12-5.373 12-12 0-6.627-5.373-12-12-12z"/>
                         </svg>
-                        <span>Kirim via WA Web</span>
+                        <span data-i18n="ed_open_wa_web">Kirim via WA Web</span>
                     </button>
 
                     <!-- 3. Kirim via Twilio -->

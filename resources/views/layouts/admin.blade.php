@@ -212,9 +212,9 @@
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-widest {{ $isAllEventsMode ? 'text-amber-400' : 'text-emerald-400' }} flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full {{ $isAllEventsMode ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
-                        {{ $isAllEventsMode ? 'Pantau Semua' : 'Event Aktif' }}
+                        <span data-i18n="{{ $isAllEventsMode ? 'sb_monitor_all' : 'sb_active_event' }}">{{ $isAllEventsMode ? 'Pantau Semua' : 'Event Aktif' }}</span>
                     </span>
-                    <a href="{{ route('admin.event-settings') }}" class="text-[10px] font-semibold text-slate-400 hover:text-white transition-colors">Kelola</a>
+                    <a href="{{ route('admin.event-settings') }}" class="text-[10px] font-semibold text-slate-400 hover:text-white transition-colors" data-i18n="sb_manage">Kelola</a>
                 </div>
 
                 <form id="sidebarSwitchEventForm" action="{{ route('admin.switch-event') }}" method="POST">
@@ -453,10 +453,21 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
+                @php
+                    $pageI18nKey = match (true) {
+                        request()->routeIs('admin.invitation') => 'sb_menu_invitation',
+                        request()->routeIs('admin.tickets') => 'sb_menu_tickets',
+                        request()->routeIs('admin.reminder') => 'sb_menu_reminder',
+                        request()->routeIs('admin.event-settings') => 'sb_menu_event_settings',
+                        request()->routeIs('admin.wa-settings') => 'sb_menu_wa_settings',
+                        request()->routeIs('admin.scan') => 'sb_menu_scanner',
+                        default => 'page_dashboard',
+                    };
+                @endphp
                 <div class="flex items-center gap-1.5 min-w-0">
                     <span class="hidden sm:inline text-xs font-semibold text-slate-500 shrink-0" data-i18n="breadcrumb_brand">Wonderful Presensi</span>
                     <span class="hidden sm:inline text-slate-300">/</span>
-                    <span class="text-xs font-bold text-slate-900 truncate" data-i18n="page_dashboard">@yield('page_title', 'Admin Dashboard')</span>
+                    <span class="text-xs font-bold text-slate-900 truncate" data-i18n="{{ $pageI18nKey }}">@yield('page_title', 'Admin Dashboard')</span>
                     <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $isAllEventsMode ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-blue-50 text-blue-800 border-blue-200' }} truncate max-w-[200px]">
                         {{ $isAllEventsMode ? 'Semua Event' : ($currentSidebarEvent?->title ?? 'Default') }}
                     </span>
@@ -554,7 +565,7 @@
         <!-- Footer -->
         <footer class="bg-white/80 border-t border-slate-200/80 py-3.5 px-6 text-xs text-slate-400 flex items-center justify-between">
             <span>&copy; {{ date('Y') }} Wonderful</span>
-            <span>Sistem Presensi Resmi</span>
+            <span data-i18n="footer_system_name">Sistem Presensi Resmi</span>
         </footer>
 
     </div>
@@ -663,6 +674,10 @@
                 sb_section_external: "Tautan Eksternal",
                 sb_menu_public_form: "Form Publik",
                 sb_logout: "Keluar (Logout)",
+                sb_active_event: "Event Aktif",
+                sb_monitor_all: "Pantau Semua",
+                sb_manage: "Kelola",
+                footer_system_name: "Sistem Presensi Resmi",
                 sb_all_events: "Semua Event (Pantau Keseluruhan)",
                 btn_dashboard: "Dashboard",
                 btn_cancel: "Batal",
@@ -748,6 +763,31 @@
                 rem_search_placeholder: "Cari nama / instansi...",
                 rem_th_rsvp: "Status Konfirmasi",
                 rem_empty: "Belum ada data peserta terdaftar.",
+                ed_insert_vars: "Sisipkan Variabel Otomatis +",
+                ed_reset_tpl: "Reset ke template asal",
+                ed_save_main_tpl: "Simpan Sebagai Template Utama",
+                ed_guest_name: "Nama Tamu / Penerima",
+                ed_participant_name: "Nama Peserta",
+                ed_wa_number: "Nomor WhatsApp",
+                ed_wa_optional: "(opsional untuk salin)",
+                ed_copy_msg: "Salin Pesan",
+                ed_open_wa_web: "Buka WhatsApp Web",
+                ed_send_wa: "Kirim WhatsApp",
+                ed_preview_footer: "Pratinjau tampilan pesan yang diterima tamu di WhatsApp",
+                tkt_body_label: "Isi Pesan WhatsApp Tiket",
+                tkt_copy_btn: "Salin Pesan Tiket",
+                tkt_media_hint: "Pesan menyertakan link tiket web & gambar media via Twilio",
+                inv_gen_title: "Generator Undangan Tamu",
+                inv_gen_subtitle: "Sesuaikan target penerima dan isi pesan sebelum dibagikan.",
+                inv_body_label: "Isi Pesan WhatsApp Undangan",
+                inv_reg_link_label: "Tautan registrasi:",
+                rem_gen_title: "Generator Pesan Pengingat",
+                rem_gen_subtitle: "Pilih preset template atau sesuaikan pesan pengingat.",
+                rem_preset_label: "Pilihan Preset Template:",
+                rem_attach_label: "Sisipkan Link Lampiran (Event Deck / Perubahan Rundown):",
+                rem_body_label: "Isi Pesan WhatsApp Reminder",
+                rem_btn_opt_label: "Tombol Konfirmasi di WhatsApp (Opsional)",
+                rem_sim_btns: "Simulasi Tombol WhatsApp:",
                 tkt_title: "Kirim Tiket Presensi QR",
                 tkt_subtitle: "Kirimkan kartu tiket masuk ber-QR Code dan flyer acara resmi kepada peserta terdaftar via WhatsApp & Twilio API.",
                 flyer_card_title: "Lampiran Flyer Acara (Gambar WhatsApp)",
@@ -868,6 +908,10 @@
                 sb_section_external: "External Links",
                 sb_menu_public_form: "Public Form",
                 sb_logout: "Logout",
+                sb_active_event: "Active Event",
+                sb_monitor_all: "Monitor All",
+                sb_manage: "Manage",
+                footer_system_name: "Official Attendance System",
                 sb_all_events: "All Events (Monitor All)",
                 btn_dashboard: "Dashboard",
                 btn_cancel: "Cancel",
@@ -953,6 +997,31 @@
                 rem_search_placeholder: "Search name / company...",
                 rem_th_rsvp: "RSVP Status",
                 rem_empty: "No registered participants yet.",
+                ed_insert_vars: "Insert Dynamic Variables +",
+                ed_reset_tpl: "Reset to default template",
+                ed_save_main_tpl: "Save as Main Template",
+                ed_guest_name: "Guest / Recipient Name",
+                ed_participant_name: "Participant Name",
+                ed_wa_number: "WhatsApp Number",
+                ed_wa_optional: "(optional for copy)",
+                ed_copy_msg: "Copy Message",
+                ed_open_wa_web: "Open WhatsApp Web",
+                ed_send_wa: "Send WhatsApp",
+                ed_preview_footer: "Live preview of the message received on WhatsApp",
+                tkt_body_label: "Ticket WhatsApp Message Body",
+                tkt_copy_btn: "Copy Ticket Message",
+                tkt_media_hint: "Message includes web ticket link & flyer media via Twilio",
+                inv_gen_title: "Guest Invitation Generator",
+                inv_gen_subtitle: "Customize recipient and message content before sending.",
+                inv_body_label: "Invitation WhatsApp Message Body",
+                inv_reg_link_label: "Registration link:",
+                rem_gen_title: "Reminder Message Generator",
+                rem_gen_subtitle: "Choose a preset template or customize the reminder message.",
+                rem_preset_label: "Template Presets:",
+                rem_attach_label: "Insert Attachment Link (Event Deck / Rundown Update):",
+                rem_body_label: "Reminder WhatsApp Message Body",
+                rem_btn_opt_label: "WhatsApp Confirmation Buttons (Optional)",
+                rem_sim_btns: "WhatsApp Button Preview:",
                 tkt_title: "Send QR Attendance Tickets",
                 tkt_subtitle: "Send QR Code entry tickets and official event flyers to registered participants via WhatsApp & Twilio API.",
                 flyer_card_title: "Event Flyer Attachment (WhatsApp Image)",
