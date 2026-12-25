@@ -494,7 +494,7 @@
         </header>
 
         <!-- Main Body -->
-        <main class="flex-grow p-3 sm:p-5 lg:p-8 pb-24 lg:pb-8 max-w-full overflow-x-hidden">
+        <main class="flex-grow p-3 sm:p-5 lg:p-8 pb-24 lg:pb-8 max-w-full overflow-x-clip">
             <!-- Global Flash Toast Notification (Plus Jakarta Sans & Rounded-xl) -->
             @if(session('success'))
                 <script>

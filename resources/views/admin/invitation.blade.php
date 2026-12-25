@@ -378,11 +378,11 @@
             <!-- Card: Database Calon Tamu Undangan & Blast Massal -->
             <div class="card-3d p-4 sm:p-5 space-y-3.5">
                 <!-- Header Card: Judul & Action Buttons -->
-                <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="border-b border-slate-100 pb-3 flex flex-col gap-3">
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Database Calon Tamu Undangan</h2>
-                            <span id="tabCountBadge" class="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-md border border-blue-200 font-mono">
+                            <span id="tabCountBadge" class="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-md border border-blue-200 font-mono whitespace-nowrap">
                                 {{ $invitationGuests->count() }} Calon Tamu
                             </span>
                         </div>
@@ -529,6 +529,7 @@
                         </svg>
                         <span>Kirim WhatsApp (<span id="bulkCountNum">0</span>)</span>
                     </button>
+                </div>
                 </div>
 
                 <!-- TAB 1: Daftar Calon Tamu Undangan -->
@@ -722,7 +723,6 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
 
         </div>
         </div>
