@@ -344,7 +344,7 @@
                         <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                         </svg>
-                        <span>Salin Pesan Undangan</span>
+                        <span data-i18n="inv_btn_copy">Salin Pesan Undangan</span>
                     </button>
 
                     <!-- 2. Buka WA Web -->
@@ -356,7 +356,7 @@
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.35.49 1.199.533 1.286.044.087.073.189.014.305-.058.115-.087.188-.173.289l-.26.309c-.087.095-.179.199-.077.375.101.173.454.747.973 1.21 0.672.6 1.238.788 1.413.875.174.087.276.073.377-.044.101-.116.433-.506.549-.68.116-.173.232-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.044.072.044.419-.1.824z" />
                         </svg>
-                        <span>Buka WhatsApp Web</span>
+                        <span data-i18n="inv_btn_wa_web">Buka WhatsApp Web</span>
                     </button>
 
                     <!-- 3. Kirim via Twilio REST API -->
@@ -368,7 +368,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
-                        <span>Kirim WhatsApp</span>
+                        <span data-i18n="inv_btn_send_wa">Kirim WhatsApp</span>
                     </button>
 
                 </div>
@@ -381,12 +381,12 @@
                 <div class="border-b border-slate-100 pb-3 flex flex-col gap-3">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Database Calon Tamu Undangan</h2>
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="inv_db_title">Database Calon Tamu Undangan</h2>
                             <span id="tabCountBadge" class="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-md border border-blue-200 font-mono whitespace-nowrap">
-                                {{ $invitationGuests->count() }} Calon Tamu
+                                {{ $invitationGuests->count() }} <span data-i18n="inv_tab_guests_short">Calon Tamu</span>
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Input atau simpan daftar kontak yang ingin diundang, lalu pilih untuk blast Twilio massal.</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="inv_db_subtitle">Input atau simpan daftar kontak yang ingin diundang, lalu pilih untuk blast Twilio massal.</p>
                     </div>
 
                     <!-- Tombol Aksi Tambah & Import Kontak -->
@@ -394,12 +394,12 @@
                         <button 
                             type="button" 
                             onclick="openAddGuestModal()" 
-                            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                             </svg>
-                            <span>Tambah Tamu</span>
+                            <span data-i18n="inv_btn_add_guest">Tambah Tamu</span>
                         </button>
 
                         <button 
@@ -410,74 +410,61 @@
                                 previewUrl: '{{ route('admin.invitation.guests.import-preview') }}',
                                 commitUrl: '{{ route('admin.invitation.guests.import-commit') }}'
                             })" 
-                            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                             </svg>
-                            <span>Import Excel</span>
+                            <span data-i18n="btn_import_excel">Import Excel</span>
                         </button>
 
                         <a 
                             href="{{ route('admin.invitation.guests.export') }}" 
-                            class="px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 font-bold text-xs rounded-lg border border-emerald-200 hover:border-emerald-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            class="px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-700 font-bold text-xs rounded-xl border border-emerald-200 hover:border-emerald-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
-                            <span>Export Excel</span>
+                            <span data-i18n="btn_export_excel">Export Excel</span>
                         </a>
 
                         <button 
                             type="button" 
                             onclick="openImportGuestsModal()" 
-                            class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-lg border border-slate-200 hover:border-slate-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 hover:border-slate-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
-                            <span>Paste Banyak Nomor</span>
+                            <span data-i18n="inv_btn_paste">Paste Banyak Nomor</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Tab Navigasi & Filter Pencarian (1 Baris) -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                    <!-- Tab Selector -->
-                    <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 text-xs w-full sm:w-auto">
+                <!-- Tab Navigasi & Filter Pencarian (2 Baris Rapi & Lega) -->
+                <div class="space-y-2.5">
+                    <!-- Baris 1: Tab Selector -->
+                    <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs w-full sm:w-fit">
                         <button 
                             type="button" 
                             id="tabBtnGuests" 
                             onclick="switchGuestTab('guest')" 
-                            class="flex-1 sm:flex-initial px-3 py-1 font-bold rounded-md bg-white text-slate-900 shadow-2xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                            class="flex-1 sm:flex-initial px-3.5 py-1.5 font-bold rounded-lg bg-white text-slate-900 shadow-2xs transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
                         >
-                            <span>Calon Tamu (Target Blast)</span>
+                            <span data-i18n="inv_tab_guests">Calon Tamu (Target Blast)</span>
                             <span class="px-1.5 py-0.2 bg-blue-100 text-blue-700 rounded text-[10px] font-mono font-bold">{{ $invitationGuests->count() }}</span>
                         </button>
                         <button 
                             type="button" 
                             id="tabBtnParticipants" 
                             onclick="switchGuestTab('participant')" 
-                            class="flex-1 sm:flex-initial px-3 py-1 font-semibold rounded-md text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                            class="flex-1 sm:flex-initial px-3.5 py-1.5 font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
                         >
-                            <span>Peserta Terdaftar</span>
+                            <span data-i18n="inv_tab_participants">Peserta Terdaftar</span>
                             <span class="px-1.5 py-0.2 bg-slate-200 text-slate-600 rounded text-[10px] font-mono font-bold">{{ $participants->count() }}</span>
                         </button>
                     </div>
 
-                    <!-- Search & Filter Industri/Status -->
-                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                        <select id="filterGuestIndustry" onchange="filterGuestTable()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 rounded-lg focus:outline-none focus:border-blue-600 cursor-pointer">
-                            <option value="">Semua Industri</option>
-                            @foreach($guestIndustries ?? [] as $ind)
-                                <option value="{{ strtolower($ind) }}">{{ $ind }}</option>
-                            @endforeach
-                        </select>
-
-                        <select id="filterGuestStatus" onchange="filterGuestTable()" class="px-2.5 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 rounded-lg focus:outline-none focus:border-blue-600 cursor-pointer">
-                            <option value="">Semua Status</option>
-                            <option value="pending">Pending</option>
-                            <option value="sent">Terkirim</option>
-                        </select>
-
-                        <div class="relative w-full sm:w-52">
+                    <!-- Baris 2: Search & Filter Industri/Status -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <div class="relative sm:col-span-6">
                             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
@@ -485,18 +472,32 @@
                                 type="text" 
                                 id="searchGuestInput" 
                                 placeholder="Cari nama, instansi, industri..." 
-                                class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 rounded-lg focus:outline-none focus:border-blue-600 focus:bg-white transition"
+                                data-i18n-placeholder="inv_search_placeholder"
+                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 rounded-xl focus:outline-none focus:border-blue-600 focus:bg-white transition"
                                 oninput="filterGuestTable()"
                             >
                         </div>
+
+                        <select id="filterGuestIndustry" onchange="filterGuestTable()" class="sm:col-span-3 px-3 py-2 bg-slate-50 border border-slate-200 text-xs text-slate-800 rounded-xl focus:outline-none focus:border-blue-600 cursor-pointer">
+                            <option value="" data-i18n="filter_industry_all">Semua Industri</option>
+                            @foreach($guestIndustries ?? [] as $ind)
+                                <option value="{{ strtolower($ind) }}">{{ $ind }}</option>
+                            @endforeach
+                        </select>
+
+                        <select id="filterGuestStatus" onchange="filterGuestTable()" class="sm:col-span-3 px-3 py-2 bg-slate-50 border border-slate-200 text-xs text-slate-800 rounded-xl focus:outline-none focus:border-blue-600 cursor-pointer">
+                            <option value="" data-i18n="inv_filter_status_all">Semua Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="sent" data-i18n="inv_filter_status_sent">Terkirim</option>
+                        </select>
                     </div>
                 </div>
 
                 <!-- Slim Action Bar: Counter & Blast Button (WA + Email) -->
-                <div class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2.5">
                         <span id="selectedCountBadge" class="font-medium text-slate-600">0 kontak dipilih</span>
-                        <button type="button" onclick="selectVisibleGuests()" class="px-2 py-0.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-[11px] rounded cursor-pointer">
+                        <button type="button" onclick="selectVisibleGuests()" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[11px] rounded-lg cursor-pointer transition-colors" data-i18n="inv_btn_select_visible">
                             Pilih yang Tampil
                         </button>
                     </div>
@@ -508,12 +509,12 @@
                             id="btnBulkEmail" 
                             onclick="sendBulkEmail()" 
                             disabled
-                            class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs rounded-md transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
-                            <span>Kirim Email (<span id="bulkEmailCountNum">0</span>)</span>
+                            <span><span data-i18n="inv_btn_send_email">Kirim Email</span> (<span id="bulkEmailCountNum">0</span>)</span>
                         </button>
 
                         <!-- Tombol Blast Twilio Massal -->
@@ -522,12 +523,12 @@
                             id="btnBulkTwilio" 
                             onclick="sendBulkTwilio()" 
                             disabled
-                            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:hover:bg-blue-600 disabled:cursor-not-allowed text-white font-bold text-xs rounded-md transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                            class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
-                        <span>Kirim WhatsApp (<span id="bulkCountNum">0</span>)</span>
+                        <span><span data-i18n="inv_btn_send_wa">Kirim WhatsApp</span> (<span id="bulkCountNum">0</span>)</span>
                     </button>
                 </div>
                 </div>
@@ -545,10 +546,11 @@
                                         title="Pilih semua yang tampil"
                                     >
                                 </th>
-                                <th scope="col" class="px-3.5 py-2.5">Nama & Instansi</th>
-                                <th scope="col" class="px-3.5 py-2.5">WhatsApp</th>
-                                <th scope="col" class="px-3.5 py-2.5 text-center">Status</th>
-                                <th scope="col" class="px-3.5 py-2.5 text-right">Aksi Cepat</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="inv_th_name">Nama & Instansi</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="th_industry">Industri</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="inv_th_contact">Kontak (WA & Email)</th>
+                                <th scope="col" class="px-3.5 py-2.5 text-center" data-i18n="inv_th_status">Status</th>
+                                <th scope="col" class="px-3.5 py-2.5 text-right" data-i18n="inv_th_action">Aksi Cepat</th>
                             </tr>
                         </thead>
                         <tbody id="guestTableBody" class="divide-y divide-slate-100 bg-white">
@@ -565,14 +567,17 @@
                                 <td class="px-3.5 py-2.5">
                                     <span class="font-bold text-slate-900 block leading-tight">{{ $g->name }}</span>
                                     <span class="text-[11px] text-slate-500 block">{{ $g->company ?: '-' }} @if(!empty($g->position) && $g->position !== '-') &bull; {{ $g->position }} @endif</span>
-                                    @if(!empty($g->industry) || !empty($g->sub_industry))
-                                        <span class="text-[10px] text-slate-400 block">{{ $g->industry ?: '-' }}@if(!empty($g->sub_industry)) &bull; {{ $g->sub_industry }}@endif</span>
-                                    @endif
                                     @if(\App\Models\Event::isAllEventsMode() && $g->event)
                                         <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 max-w-[200px] truncate" title="{{ $g->event->title }}">
                                             <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
                                             <span class="truncate">{{ $g->event->title }}</span>
                                         </span>
+                                    @endif
+                                </td>
+                                <td class="px-3.5 py-2.5 text-[11px] text-slate-700">
+                                    <span class="font-semibold block">{{ $g->industry ?: '-' }}</span>
+                                    @if(!empty($g->sub_industry))
+                                        <span class="text-[10px] text-slate-400 block">{{ $g->sub_industry }}</span>
                                     @endif
                                 </td>
                                 <td class="px-3.5 py-2.5 font-mono text-slate-800 text-[11px]">
@@ -626,7 +631,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-10 text-center">
+                                <td colspan="6" class="px-6 py-10 text-center">
                                     <div class="flex flex-col items-center justify-center max-w-sm mx-auto">
                                         <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -665,15 +670,16 @@
                                         title="Pilih semua yang tampil"
                                     >
                                 </th>
-                                <th scope="col" class="px-3.5 py-2.5">Nama & Instansi</th>
-                                <th scope="col" class="px-3.5 py-2.5">WhatsApp</th>
-                                <th scope="col" class="px-3.5 py-2.5 text-center">Status Presensi</th>
-                                <th scope="col" class="px-3.5 py-2.5 text-right">Aksi Cepat</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="inv_th_name">Nama & Instansi</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="th_industry">Industri</th>
+                                <th scope="col" class="px-3.5 py-2.5" data-i18n="inv_th_contact">Kontak (WA & Email)</th>
+                                <th scope="col" class="px-3.5 py-2.5 text-center" data-i18n="inv_th_status">Status Presensi</th>
+                                <th scope="col" class="px-3.5 py-2.5 text-right" data-i18n="inv_th_action">Aksi Cepat</th>
                             </tr>
                         </thead>
                         <tbody id="participantTableBody" class="divide-y divide-slate-100 bg-white">
                             @forelse($participants as $p)
-                            <tr class="hover:bg-slate-50 transition-colors guest-row-item" data-type="participant" data-name="{{ strtolower($p->name) }}" data-phone="{{ $p->phone }}" data-company="{{ strtolower($p->company) }}">
+                            <tr class="hover:bg-slate-50 transition-colors guest-row-item" data-type="participant" data-name="{{ strtolower($p->name) }}" data-phone="{{ $p->phone }}" data-company="{{ strtolower($p->company) }}" data-industry="{{ strtolower($p->industry ?? '') }}">
                                 <td class="px-3 py-2.5 text-center">
                                     <input 
                                         type="checkbox" 
@@ -686,8 +692,17 @@
                                     <span class="font-bold text-slate-900 block leading-tight">{{ $p->name }}</span>
                                     <span class="text-[11px] text-slate-500">{{ $p->company }} &bull; {{ $p->position }}</span>
                                 </td>
+                                <td class="px-3.5 py-2.5 text-[11px] text-slate-700">
+                                    <span class="font-semibold block">{{ $p->industry ?: '-' }}</span>
+                                    @if(!empty($p->sub_industry))
+                                        <span class="text-[10px] text-slate-400 block">{{ $p->sub_industry }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-3.5 py-2.5 font-mono text-slate-800 text-[11px]">
-                                    {{ $p->phone }}
+                                    <span class="block">{{ $p->phone }}</span>
+                                    @if(!empty($p->email))
+                                        <span class="font-sans text-[10px] text-slate-500 block">{{ $p->email }}</span>
+                                    @endif
                                 </td>
                                 <td class="px-3.5 py-2.5 text-center whitespace-nowrap">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
@@ -715,7 +730,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs">
+                                <td colspan="6" class="px-4 py-8 text-center text-slate-400 text-xs" data-i18n="inv_empty_participants">
                                     Belum ada peserta yang mendaftar di sistem.
                                 </td>
                             </tr>
