@@ -69,7 +69,7 @@
                             {{ ($deadlineSettings['enabled'] ?? false) ? 'checked' : '' }}
                             onchange="toggleDeadlineInputs()"
                         >
-                        <span class="text-xs font-semibold text-slate-700">Aktifkan batas waktu kadaluarsa (Tutup pendaftaran otomatis setelah waktu ini)</span>
+                        <span class="text-xs font-semibold text-slate-700" data-i18n="inv_deadline_toggle">Aktifkan batas waktu kadaluarsa (Tutup pendaftaran otomatis setelah waktu ini)</span>
                     </label>
 
                     <div id="deadlineContainer" class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1 {{ ($deadlineSettings['enabled'] ?? false) ? '' : 'opacity-40 pointer-events-none' }}">
@@ -116,7 +116,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
-                            <span>Simpan Batas Waktu</span>
+                            <span data-i18n="inv_deadline_save">Simpan Batas Waktu</span>
                         </button>
                     </div>
                 </div>
@@ -132,7 +132,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Lampiran Flyer Acara (Gambar WhatsApp)</h2>
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="flyer_card_title">Lampiran Flyer Acara (Gambar WhatsApp)</h2>
                             <p class="text-[11px] text-slate-400">Lampirkan poster/flyer acara secara otomatis saat pesan WhatsApp dikirimkan.</p>
                         </div>
                     </div>
@@ -153,7 +153,7 @@
                             {{ !empty($eventFlyerUrl) ? 'checked' : '' }}
                             onchange="onToggleFlyerAttachment()"
                         >
-                        <span class="text-xs font-semibold text-slate-700">Lampirkan gambar flyer pada pesan WhatsApp (Twilio Media & Live Preview)</span>
+                        <span class="text-xs font-semibold text-slate-700" data-i18n="flyer_toggle_label">Lampirkan gambar flyer pada pesan WhatsApp (Twilio Media & Live Preview)</span>
                     </label>
 
                     <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
@@ -186,7 +186,7 @@
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                     </svg>
-                                    <span>Unggah Flyer / Gambar Baru</span>
+                                    <span data-i18n="flyer_btn_upload">Unggah Flyer / Gambar Baru</span>
                                 </button>
 
                                 <button 
@@ -198,7 +198,7 @@
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
                                     </svg>
-                                    <span>Potong / Crop Flyer</span>
+                                    <span data-i18n="flyer_btn_crop">Potong / Crop Flyer</span>
                                 </button>
 
                                 <a 
@@ -207,7 +207,7 @@
                                     id="btnDownloadFlyer" 
                                     class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] rounded-lg border border-slate-200 transition-all flex items-center gap-1 {{ empty($eventFlyerUrl) ? 'hidden' : '' }}"
                                 >
-                                    <span>Lihat Flyer</span>
+                                    <span data-i18n="flyer_btn_view">Lihat Flyer</span>
                                 </a>
                             </div>
                         </div>
@@ -1296,7 +1296,7 @@
         .then(res => res.json())
         .then(data => {
             btn.disabled = false;
-            btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> <span>Simpan Batas Waktu</span>`;
+            btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> <span data-i18n="inv_deadline_save">Simpan Batas Waktu</span>`;
             
             if (data.success) {
                 deadlineData.enabled = data.data.enabled;
@@ -1324,7 +1324,7 @@
         })
         .catch(() => {
             btn.disabled = false;
-            btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> <span>Simpan Batas Waktu</span>`;
+            btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg> <span data-i18n="inv_deadline_save">Simpan Batas Waktu</span>`;
             Swal.fire({
                 icon: 'error',
                 title: 'Error Koneksi',

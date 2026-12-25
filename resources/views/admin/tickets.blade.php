@@ -102,7 +102,7 @@
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                     </svg>
-                                    <span>Unggah Flyer Baru</span>
+                                    <span data-i18n="flyer_btn_upload">Unggah Flyer Baru</span>
                                 </button>
 
                                 <button 
@@ -114,7 +114,7 @@
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
                                     </svg>
-                                    <span>Potong / Crop Flyer</span>
+                                    <span data-i18n="flyer_btn_crop">Potong / Crop Flyer</span>
                                 </button>
 
                                 <a 
@@ -123,7 +123,7 @@
                                     id="btnDownloadTicketFlyer" 
                                     class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] rounded-lg border border-slate-200 transition-all flex items-center gap-1 {{ empty($eventFlyerUrl) ? 'hidden' : '' }}"
                                 >
-                                    <span>Lihat Flyer</span>
+                                    <span data-i18n="flyer_btn_view">Lihat Flyer</span>
                                 </a>
                             </div>
                         </div>
@@ -135,10 +135,10 @@
             <div class="card-3d p-5 space-y-4">
                 <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Generator Tiket Presensi QR</h2>
-                        <p class="text-[11px] text-slate-400">Sesuaikan data peserta dan format pesan tiket QR sebelum dikirimkan.</p>
+                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="tkt_gen_title">Generator Tiket Presensi QR</h2>
+                        <p class="text-[11px] text-slate-400" data-i18n="tkt_gen_subtitle">Sesuaikan data peserta dan format pesan tiket QR sebelum dikirimkan.</p>
                     </div>
-                    <span class="px-2.5 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-full border border-blue-200/80 font-mono">
+                    <span class="px-2.5 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded-full border border-blue-200/80 font-mono" data-i18n="tkt_badge">
                         Tiket Presensi
                     </span>
                 </div>
@@ -147,7 +147,7 @@
                     <!-- Nama Peserta -->
                     <div>
                         <label for="ticketNameInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Nama Peserta <span class="text-rose-500">*</span>
+                            <span data-i18n="ed_participant_name">Nama Peserta</span> <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="text" 
@@ -162,7 +162,7 @@
                     <!-- Nomor WhatsApp -->
                     <div>
                         <label for="ticketPhoneInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Nomor WhatsApp <span class="text-rose-500">*</span>
+                            <span data-i18n="ed_wa_number">Nomor WhatsApp</span> <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="tel" 
@@ -175,7 +175,7 @@
 
                     <!-- Instansi / Perusahaan -->
                     <div>
-                        <label for="ticketCompanyInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                        <label for="ticketCompanyInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="ed_company">
                             Instansi / Perusahaan
                         </label>
                         <input 
@@ -191,7 +191,7 @@
                     <!-- Jabatan & Token QR -->
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label for="ticketPositionInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            <label for="ticketPositionInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="ed_position">
                                 Jabatan
                             </label>
                             <input 
@@ -204,7 +204,7 @@
                             >
                         </div>
                         <div>
-                            <label for="ticketTokenInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            <label for="ticketTokenInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="tkt_th_code">
                                 Kode Tiket
                             </label>
                             <input 

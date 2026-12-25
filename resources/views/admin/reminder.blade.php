@@ -105,7 +105,7 @@
                 <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                     <div class="bg-rose-500 h-1.5 rounded-full" style="width: {{ $totalPeserta > 0 ? ($totalBatal / $totalPeserta) * 100 : 0 }}%"></div>
                 </div>
-                <span class="text-[11px] text-rose-600 font-medium mt-1.5 block">Konfirmasi No</span>
+                <span class="text-[11px] text-rose-600 font-medium mt-1.5 block" data-i18n="rem_stat_no_sub">Konfirmasi No</span>
             </div>
         </div>
 
@@ -113,7 +113,7 @@
         <div class="card-3d p-5 flex flex-col justify-between relative overflow-hidden">
             <div class="flex items-start justify-between">
                 <div>
-                    <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider block">Belum Respon</span>
+                    <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider block" data-i18n="rem_stat_awaiting">Belum Respon</span>
                     <div class="flex items-baseline gap-2 mt-1.5">
                         <span class="text-3xl font-black text-amber-600 font-mono">{{ $totalPending }}</span>
                         <span class="text-xs font-semibold text-slate-400">
@@ -131,7 +131,7 @@
                 <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                     <div class="bg-amber-500 h-1.5 rounded-full" style="width: {{ $totalPeserta > 0 ? ($totalPending / $totalPeserta) * 100 : 0 }}%"></div>
                 </div>
-                <span class="text-[11px] text-amber-600 font-medium mt-1.5 block">Menunggu balasan</span>
+                <span class="text-[11px] text-amber-600 font-medium mt-1.5 block" data-i18n="rem_stat_awaiting_sub">Menunggu balasan</span>
             </div>
         </div>
     </div>
@@ -152,13 +152,13 @@
                             </svg>
                         </div>
                         <div>
-                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Lampiran Flyer Acara (Gambar WhatsApp)</h2>
-                            <p class="text-[11px] text-slate-400">Lampirkan poster/flyer acara secara otomatis saat pesan pengingat dikirimkan.</p>
+                            <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="flyer_card_title">Lampiran Flyer Acara (Gambar WhatsApp)</h2>
+                            <p class="text-[11px] text-slate-400" data-i18n="flyer_card_subtitle">Lampirkan poster/flyer acara secara otomatis saat pesan pengingat dikirimkan.</p>
                         </div>
                     </div>
 
                     <!-- Status Pill -->
-                    <span id="reminderFlyerBadge" class="px-2.5 py-1 text-[10px] font-bold rounded-full border uppercase font-mono {{ !empty($eventFlyerUrl) ? 'bg-violet-50 text-violet-800 border-violet-200' : 'bg-slate-100 text-slate-500 border-slate-200' }}">
+                    <span id="reminderFlyerBadge" class="px-2.5 py-1 text-[10px] font-bold rounded-full border uppercase font-mono {{ !empty($eventFlyerUrl) ? 'bg-violet-50 text-violet-800 border-violet-200' : 'bg-slate-100 text-slate-500 border-slate-200' }}" data-i18n="{{ !empty($eventFlyerUrl) ? 'flyer_badge_active' : 'flyer_badge_none' }}">
                         {{ !empty($eventFlyerUrl) ? 'Flyer Aktif' : 'Tanpa Flyer' }}
                     </span>
                 </div>
@@ -173,7 +173,7 @@
                             {{ !empty($eventFlyerUrl) ? 'checked' : '' }}
                             onchange="onToggleReminderFlyer()"
                         >
-                        <span class="text-xs font-semibold text-slate-700">Lampirkan foto flyer pada pesan pengingat WhatsApp (Twilio Media)</span>
+                        <span class="text-xs font-semibold text-slate-700" data-i18n="flyer_toggle_label">Lampirkan foto flyer pada pesan pengingat WhatsApp (Twilio Media)</span>
                     </label>
 
                     <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
@@ -189,7 +189,7 @@
                                 </span>
                                 <span class="text-[10px] font-mono text-slate-400">Media Reminder</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 leading-normal">
+                            <p class="text-[11px] text-slate-500 leading-normal" data-i18n="flyer_desc_short">
                                 Poster ini akan otomatis dikirimkan ke nomor peserta di atas teks pesan pengingat acara.
                             </p>
                             
@@ -205,7 +205,7 @@
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                     </svg>
-                                    <span>Unggah / Ganti Flyer Baru</span>
+                                    <span data-i18n="flyer_btn_upload">Unggah / Ganti Flyer Baru</span>
                                 </button>
 
                                 <button 
@@ -217,7 +217,7 @@
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
                                     </svg>
-                                    <span>Potong / Crop Flyer</span>
+                                    <span data-i18n="flyer_btn_crop">Potong / Crop Flyer</span>
                                 </button>
 
                                 <a 
@@ -226,7 +226,7 @@
                                     id="btnViewReminderFlyer" 
                                     class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] rounded-lg border border-slate-200 transition-all flex items-center gap-1 {{ empty($eventFlyerUrl) ? 'hidden' : '' }}"
                                 >
-                                    <span>Lihat Flyer</span>
+                                    <span data-i18n="flyer_btn_view">Lihat Flyer</span>
                                 </a>
                             </div>
                         </div>
@@ -238,14 +238,14 @@
             <div class="card-3d p-5 space-y-4">
                 <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Generator Pesan Pengingat</h2>
-                        <p class="text-[11px] text-slate-400">Pilih preset template atau sesuaikan pesan pengingat.</p>
+                        <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider" data-i18n="rem_gen_title">Generator Pesan Pengingat</h2>
+                        <p class="text-[11px] text-slate-400" data-i18n="rem_gen_subtitle">Pilih preset template atau sesuaikan pesan pengingat.</p>
                     </div>
                 </div>
 
                 <!-- Tombol Preset Template Cepat -->
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5" data-i18n="rem_preset_label">
                         Pilihan Preset Template:
                     </label>
                     <div class="grid grid-cols-3 gap-2">
@@ -255,7 +255,7 @@
                         <button type="button" onclick="loadPreset('h1')" id="btnPresetH1" class="preset-btn px-3 py-2 bg-blue-50 border border-blue-200 rounded-xl text-xs font-bold text-blue-900 transition-all cursor-pointer text-center">
                             Reminder H-1
                         </button>
-                        <button type="button" onclick="loadPreset('h0')" id="btnPresetH0" class="preset-btn px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-all cursor-pointer text-center">
+                        <button type="button" onclick="loadPreset('h0')" id="btnPresetH0" class="preset-btn px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-all cursor-pointer text-center" data-i18n="rem_preset_h0">
                             Reminder Hari-H
                         </button>
                     </div>
